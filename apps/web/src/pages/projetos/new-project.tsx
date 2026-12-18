@@ -7,6 +7,7 @@ import type { ProjectRole } from '@diario/shared';
 import { FormError } from '@/components/field';
 import { Notebook } from '@/components/notebook';
 import { CodeField, TitleField } from '@/components/project-fields';
+import { SheetRow } from '@/components/sheet';
 import { Button } from '@/components/ui/button';
 import { suggestCode } from '@/lib/format';
 import { showApiError } from '@/lib/forms';
@@ -29,13 +30,13 @@ export function NewProject() {
   const [title, code] = useWatch({ control: form.control, name: ['title', 'code'] });
 
   return (
-    <div className="grid gap-8">
+    <div className="grid gap-8 sm:gap-10">
       <title>Novo projeto | Diário de Bordo</title>
-      <h1 className="text-4xl">Novo projeto</h1>
-      <div className="grid items-start gap-12 lg:grid-cols-[1fr_18rem]">
+      <h1 className="letra-titulo">Novo projeto</h1>
+      <div className="grid items-start gap-12 xl:grid-cols-[minmax(0,1fr)_15rem]">
         <form
           noValidate
-          className="grid max-w-xl gap-7"
+          className="folha linha-margem py-5 md:py-8"
           onSubmit={form.handleSubmit((values) =>
             createProject.mutateAsync(values).then(
               (project) => {
@@ -46,8 +47,13 @@ export function NewProject() {
             ),
           )}
         >
-          <FormError>{errors.root?.message}</FormError>
+          {errors.root && (
+            <SheetRow>
+              <FormError>{errors.root.message}</FormError>
+            </SheetRow>
+          )}
           <TitleField
+            inSheet
             hint="Pode ser provisório. Dá para mudar depois."
             error={errors.title?.message}
             registration={form.register('title', {
@@ -57,42 +63,52 @@ export function NewProject() {
               },
             })}
           />
-          <CodeField error={errors.code?.message} registration={form.register('code')} />
-          <fieldset className="grid gap-3">
-            <legend className="mb-2 font-semibold">Seu papel neste projeto</legend>
-            {PROJECT_ROLES.map((role) => (
-              <label
-                key={role}
-                className="flex cursor-pointer items-start gap-3 rounded-md border border-input bg-folha p-4 has-checked:border-caneta has-checked:bg-caneta-clara has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-caneta"
-              >
-                <input
-                  type="radio"
-                  value={role}
-                  className="mt-1 size-4 outline-none"
-                  {...form.register('role')}
-                />
-                <span className="grid gap-0.5">
-                  <span className="font-semibold">{ROLE_LABELS[role].long}</span>
-                  <span className="text-tinta-suave">{ROLE_HELP[role]}</span>
-                </span>
-              </label>
-            ))}
-          </fieldset>
-          <div className="flex flex-wrap gap-3">
-            <Button type="submit" disabled={isSubmitting}>
-              Criar projeto
-            </Button>
-            <Button variant="ghost" asChild>
-              <Link to="/projetos">Cancelar</Link>
-            </Button>
-          </div>
+          <CodeField inSheet error={errors.code?.message} registration={form.register('code')} />
+          <SheetRow
+            className="md:items-start"
+            margin={
+              <p id="papel" className="font-semibold md:pt-3.5">
+                Seu papel neste projeto
+              </p>
+            }
+          >
+            <div role="radiogroup" aria-labelledby="papel" className="grid gap-2.5">
+              {PROJECT_ROLES.map((role) => (
+                <label
+                  key={role}
+                  className="canto-campo flex cursor-pointer items-start gap-3 border border-input px-3.5 py-3 has-checked:border-caneta has-checked:bg-caneta-clara has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-caneta"
+                >
+                  <input
+                    type="radio"
+                    value={role}
+                    className="mt-1 size-4 shrink-0 outline-none"
+                    {...form.register('role')}
+                  />
+                  <span className="grid gap-0.5">
+                    <span className="font-semibold">{ROLE_LABELS[role].long}</span>
+                    <span className="text-pretty text-tinta-suave">{ROLE_HELP[role]}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </SheetRow>
+          <SheetRow>
+            <div className="flex flex-wrap gap-3">
+              <Button type="submit" disabled={isSubmitting}>
+                Criar projeto
+              </Button>
+              <Button variant="ghost" asChild>
+                <Link to="/projetos">Cancelar</Link>
+              </Button>
+            </div>
+          </SheetRow>
         </form>
+        {/* O caderno vai ganhando nome enquanto a pessoa escreve. */}
         <Notebook
-          size="large"
           title={title}
           code={code.toUpperCase()}
-          status="active"
-          className="hidden lg:flex"
+          status="draft"
+          className="sticky top-12 hidden xl:block"
         />
       </div>
     </div>
