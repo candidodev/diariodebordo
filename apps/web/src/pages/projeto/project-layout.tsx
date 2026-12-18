@@ -47,7 +47,10 @@ export function ProjectLayout() {
       </header>
       <div>
         {/* A divisória aberta se emenda na folha; as outras ficam um tom atrás. */}
-        <nav aria-label="Partes do projeto" className="relative z-10 -mb-px flex gap-1">
+        <nav
+          aria-label="Partes do projeto"
+          className="relative z-10 -mb-px flex gap-1 overflow-x-auto overflow-y-hidden [scrollbar-width:none]"
+        >
           {TABS.map(({ to, label, longer, end }) => (
             <NavLink
               key={to}
@@ -55,7 +58,7 @@ export function ProjectLayout() {
               end={end}
               className={({ isActive }) =>
                 cn(
-                  'rounded-tl-[3px] rounded-tr-2xl border px-3.5 py-3 font-semibold whitespace-nowrap -outline-offset-3 sm:pr-7 sm:pl-5',
+                  'shrink-0 rounded-tl-[3px] rounded-tr-2xl border px-3.5 py-3 font-semibold whitespace-nowrap -outline-offset-3 sm:pr-7 sm:pl-5',
                   isActive
                     ? 'border-pauta border-b-folha bg-folha text-tinta'
                     : 'border-transparent border-b-pauta bg-pauta/60 text-tinta-suave hover:bg-pauta hover:text-tinta',

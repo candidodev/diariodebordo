@@ -15,7 +15,7 @@ export function Cover({ title, children }: { title: string; children: ReactNode 
       <title>{`${title} | Diário de Bordo`}</title>
       <CoverBoard>
         <div className="grid w-full max-w-md gap-4 lg:hidden">
-          <Logo tone="negative" className="w-60 sm:w-80" />
+          <Logo tone="negative" className="w-60 max-w-full sm:w-80" />
           <p className="max-w-sm text-lg leading-snug text-folha">{PROMISE}</p>
         </div>
         <section className="etiqueta grid w-full max-w-md gap-6 py-9 pr-10 pl-8 sm:py-11 sm:pr-16 sm:pl-11">
