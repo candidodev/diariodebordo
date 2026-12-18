@@ -28,7 +28,6 @@
 
   /* Marca-texto: a vez de quem está olhando, e nada mais */
   --marca: #ffe14d;
-  --marca-clara: #fff3b0;
 
   /* Carimbo: aprovado e protegido. Usa o verde da capa. */
   --selo: var(--capa);

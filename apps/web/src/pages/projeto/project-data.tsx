@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { canManageTeam, updateProjectSchema } from '@diario/shared';
 import { FormError } from '@/components/field';
 import { CodeField, TitleField } from '@/components/project-fields';
+import { SheetRow } from '@/components/sheet';
 import { Button } from '@/components/ui/button';
 import { showApiError } from '@/lib/forms';
 import { useUpdateProject } from '@/lib/queries';
@@ -25,7 +26,7 @@ export function ProjectData() {
   return (
     <form
       noValidate
-      className="grid max-w-xl gap-7"
+      className="py-5 md:py-9"
       onSubmit={form.handleSubmit((values) =>
         update.mutateAsync(values).then(
           () => {
@@ -37,20 +38,26 @@ export function ProjectData() {
       )}
     >
       <title>{`Dados, ${project.title} | Diário de Bordo`}</title>
-      <h2 className="text-2xl">Título e código do projeto</h2>
-      <FormError>{errors.root?.message}</FormError>
-      <TitleField error={errors.title?.message} registration={form.register('title')} />
-      <CodeField error={errors.code?.message} registration={form.register('code')} />
-      <div className="flex flex-wrap gap-3">
-        <Button type="submit" disabled={isSubmitting}>
-          Gravar dados
-        </Button>
-        <Button variant="ghost" asChild>
-          <Link to=".." relative="path">
-            Cancelar
-          </Link>
-        </Button>
-      </div>
+      <SheetRow>
+        <div className="grid gap-4">
+          <h2 className="text-2xl">Título e código do projeto</h2>
+          <FormError>{errors.root?.message}</FormError>
+        </div>
+      </SheetRow>
+      <TitleField inSheet error={errors.title?.message} registration={form.register('title')} />
+      <CodeField inSheet error={errors.code?.message} registration={form.register('code')} />
+      <SheetRow>
+        <div className="flex flex-wrap gap-3">
+          <Button type="submit" disabled={isSubmitting}>
+            Gravar dados
+          </Button>
+          <Button variant="ghost" asChild>
+            <Link to=".." relative="path">
+              Cancelar
+            </Link>
+          </Button>
+        </div>
+      </SheetRow>
     </form>
   );
 }

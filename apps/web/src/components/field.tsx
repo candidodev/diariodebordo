@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import type { ReactNode } from 'react';
 import { cn } from 'cn';
+import { SheetRow } from '@/components/sheet';
 import { Label } from '@/components/ui/label';
 
 export interface ControlProps {
@@ -15,40 +16,70 @@ interface FieldProps {
   hint?: ReactNode;
   error?: string | undefined;
   optional?: boolean;
+  /** Em uma folha, o rótulo e a ajuda ficam na margem, e o campo do outro lado da linha. */
+  inSheet?: boolean;
   className?: string;
   children: (control: ControlProps) => ReactNode;
 }
 
 /** Rótulo, ajuda e erro ligados ao controle, para o leitor de tela anunciar tudo junto. */
-export function Field({ label, hint, error, optional, className, children }: FieldProps) {
+export function Field({ label, hint, error, optional, inSheet, className, children }: FieldProps) {
   const id = useId();
   const hintId = `${id}-ajuda`;
   const errorId = `${id}-erro`;
   const describedBy = [hint && hintId, error && errorId].filter(Boolean).join(' ');
-  return (
-    <div className={cn('grid gap-1.5', className)}>
-      <div>
-        <Label htmlFor={id}>
-          {label}
-          {optional && <span className="font-normal text-tinta-suave">(opcional)</span>}
-        </Label>
-        {hint && (
-          <p id={hintId} className="text-[0.9375rem] text-tinta-suave">
-            {hint}
-          </p>
-        )}
-      </div>
+
+  const caption = (
+    <div>
+      <Label htmlFor={id} className={cn(inSheet && 'flex-wrap gap-x-2 gap-y-0')}>
+        {label}
+        {optional && <span className="font-normal text-tinta-suave">(opcional)</span>}
+      </Label>
+      {hint && <FieldHint id={hintId}>{hint}</FieldHint>}
+    </div>
+  );
+  const control = (
+    <>
       {children({
         id,
         'aria-invalid': Boolean(error),
         'aria-describedby': describedBy || undefined,
       })}
-      {error && (
-        <p id={errorId} className="text-[0.9375rem] font-semibold text-correcao">
-          {error}
-        </p>
-      )}
+      {error && <FieldError id={errorId}>{error}</FieldError>}
+    </>
+  );
+
+  if (inSheet) {
+    return (
+      <SheetRow
+        className={cn('md:items-start', className)}
+        margin={<div className="md:pt-2.5">{caption}</div>}
+      >
+        <div className="grid gap-1.5">{control}</div>
+      </SheetRow>
+    );
+  }
+  return (
+    <div className={cn('grid gap-1.5', className)}>
+      {caption}
+      {control}
     </div>
+  );
+}
+
+export function FieldHint({ id, children }: { id?: string; children: ReactNode }) {
+  return (
+    <p id={id} className="text-[0.9375rem] leading-snug text-pretty text-tinta-suave md:mt-0.5">
+      {children}
+    </p>
+  );
+}
+
+export function FieldError({ id, children }: { id?: string; children: ReactNode }) {
+  return (
+    <p id={id} className="text-[0.9375rem] font-semibold text-correcao">
+      {children}
+    </p>
   );
 }
 
@@ -56,7 +87,7 @@ export function Field({ label, hint, error, optional, className, children }: Fie
 export function FormError({ children }: { children: ReactNode }) {
   if (!children) return null;
   return (
-    <p role="alert" className="rounded-md bg-correcao-clara px-4 py-3 font-semibold text-correcao">
+    <p role="alert" className="canto-campo bg-correcao-clara px-4 py-3 font-semibold text-correcao">
       {children}
     </p>
   );

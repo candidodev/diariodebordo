@@ -6,6 +6,7 @@ import { canApproveCharter, canEditCharter, missingCharterFields } from '@diario
 import type { CharterVersion, Project } from '@diario/shared';
 import { cn } from 'cn';
 import { Confirm } from '@/components/confirm';
+import { SheetNumber, SheetRow } from '@/components/sheet';
 import { Stamp } from '@/components/stamp';
 import { LoadError, Loading } from '@/components/states';
 import { ListDiff, TextDiff, ValueDiff } from '@/components/text-diff';
@@ -28,8 +29,17 @@ export function Charter() {
   const [search] = useSearchParams();
   const [justApproved, setJustApproved] = useState<number | null>(null);
 
-  if (charter.isPending) return <Loading label="Carregando o termo" />;
-  if (charter.isError) return <LoadError error={charter.error} retry={charter.refetch} />;
+  if (charter.isPending || charter.isError) {
+    return (
+      <SheetRow className="py-8">
+        {charter.isError ? (
+          <LoadError error={charter.error} retry={charter.refetch} />
+        ) : (
+          <Loading label="Carregando o termo" />
+        )}
+      </SheetRow>
+    );
+  }
 
   const versions = charter.data;
   const [latest] = versions;
@@ -42,26 +52,27 @@ export function Charter() {
   const canApprove = canApproveCharter(project.viewer) && missingFields(shown).length === 0;
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[1fr_14rem]">
+    <div className="pb-8 md:pb-12">
       <PageTitle project={project} />
-      <div className="grid min-w-0 content-start gap-8">
-        <Heading version={shown} />
-        {pending && <PendingNotice project={project} version={shown} />}
-        <Document version={shown} previous={previous} />
-        {pending && canApprove && (
-          <Approval project={project} version={shown} onApproving={setJustApproved} />
-        )}
-        {shown.approvedAt && shown.approvedBy && (
+      {pending && <PendingNotice project={project} version={shown} />}
+      <Document versions={versions} version={shown} previous={previous} />
+      {pending && canApprove && (
+        <Approval project={project} version={shown} onApproving={setJustApproved} />
+      )}
+      {shown.approvedAt && shown.approvedBy && (
+        <SheetRow className="pt-9 md:items-center" margin={<h3 className="text-lg">Aprovação</h3>}>
           <Stamp
-            label="Aprovado"
+            label="Termo aprovado"
             by={shown.approvedBy.name}
             at={shown.approvedAt}
             fresh={justApproved === shown.version}
           />
-        )}
-        {shown === latest && shown.approvedAt && canEditCharter(project.status) && (
-          <div className="grid justify-items-start gap-3 border-t pt-6">
-            <p className="max-w-prose text-tinta-suave">
+        </SheetRow>
+      )}
+      {shown === latest && shown.approvedAt && canEditCharter(project.status) && (
+        <SheetRow className="pt-9" margin={<h3 className="text-lg">Revisão</h3>}>
+          <div className="grid justify-items-start gap-4">
+            <p className="max-w-prose text-pretty">
               Esta versão não muda mais. Se a pesquisa tomar outro rumo, comece uma revisão: ela
               vira a versão {shown.version + 1} e também passa pela aprovação.
             </p>
@@ -69,9 +80,8 @@ export function Charter() {
               <Link to="editar">Propor revisão</Link>
             </Button>
           </div>
-        )}
-      </div>
-      <VersionList versions={versions} shown={shown} />
+        </SheetRow>
+      )}
     </div>
   );
 }
@@ -79,23 +89,28 @@ export function Charter() {
 function NoCharter({ project }: { project: Project }) {
   const editable = canEditCharter(project.status);
   return (
-    <div className="grid justify-items-start gap-4">
+    <SheetRow
+      className="pt-7 pb-10 md:items-start md:pt-10 md:pb-16"
+      margin={<SheetNumber className="text-pauta">1</SheetNumber>}
+    >
       <PageTitle project={project} />
-      <h2 className="text-2xl">
-        {editable
-          ? 'O termo de abertura ainda não foi escrito'
-          : 'Este projeto foi arquivado sem termo de abertura'}
-      </h2>
-      <p className="max-w-prose text-lg">
-        É o documento que diz o que a pesquisa quer responder e como. Qualquer pessoa da equipe pode
-        escrever, e quem orienta aprova.
-      </p>
-      {editable && (
-        <Button className="mt-2" asChild>
-          <Link to="editar">Escrever o termo</Link>
-        </Button>
-      )}
-    </div>
+      <div className="grid justify-items-start gap-4">
+        <h2 className="text-2xl">
+          {editable
+            ? 'O termo de abertura ainda não foi escrito'
+            : 'Este projeto foi arquivado sem termo de abertura'}
+        </h2>
+        <p className="max-w-prose text-lg text-pretty">
+          É o documento que diz o que a pesquisa quer responder e como. Qualquer pessoa da equipe
+          pode escrever, e quem orienta aprova.
+        </p>
+        {editable && (
+          <Button className="mt-2" asChild>
+            <Link to="editar">Escrever o termo</Link>
+          </Button>
+        )}
+      </div>
+    </SheetRow>
   );
 }
 
@@ -103,27 +118,35 @@ const PageTitle = ({ project }: { project: Project }) => (
   <title>{`Termo de abertura, ${project.title} | Diário de Bordo`}</title>
 );
 
-function Heading({ version }: { version: CharterVersion }) {
-  const { day, time } = formatMoment(version.updatedAt);
+/** O estado de uma versão na cor do número: azul enquanto se escreve, verde depois do carimbo. */
+const numberColor = (version: CharterVersion) => (version.approvedAt ? 'text-selo' : 'text-caneta');
+
+/** Índice das versões: o número, na cor do estado, e o que aconteceu com ela. */
+function VersionIndex({ versions, shown }: { versions: CharterVersion[]; shown: CharterVersion }) {
   return (
-    <div className="flex items-start gap-5">
-      {/* O número da folha muda de cor com o estado: azul enquanto se escreve, verde depois do carimbo. */}
-      <span
-        aria-hidden
-        className={cn(
-          'font-titulo text-6xl leading-none font-bold',
-          version.approvedAt ? 'text-selo' : 'text-caneta',
-        )}
-      >
-        {version.version}
-      </span>
-      <div className="grid gap-1">
-        <h2 className="text-2xl">Termo de abertura, versão {version.version}</h2>
-        <p className="text-tinta-suave">
-          Última gravação por {version.updatedBy.name} em {day}, às {time}
-        </p>
-      </div>
-    </div>
+    <nav aria-label="Versões do termo">
+      <ul className="-ml-3 flex flex-wrap gap-x-1 gap-y-1">
+        {versions.map((version) => (
+          <li key={version.version}>
+            <Link
+              to={`?versao=${version.version}`}
+              aria-current={version === shown ? 'page' : undefined}
+              className="canto-peca flex items-baseline gap-2 py-1.5 pr-4.5 pl-3 text-[0.9375rem] leading-snug hover:bg-caneta-clara aria-[current=page]:bg-papel aria-[current=page]:font-semibold"
+            >
+              <span className="sr-only">Versão</span>
+              <span className={cn('font-titulo text-xl font-bold', numberColor(version))}>
+                {version.version}
+              </span>
+              {version.approvedAt
+                ? `Aprovada em ${formatMoment(version.approvedAt).day}`
+                : version.submittedAt
+                  ? 'Espera aprovação'
+                  : 'Em escrita'}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
 
@@ -149,9 +172,16 @@ function PendingNotice({ project, version }: PendingProps) {
     announce(submit.mutateAsync(version.revision), 'Termo enviado para aprovação');
   const onDiscard = () => announce(discard.mutateAsync(version.revision), 'Revisão descartada');
 
+  // Enviado, a vez é da orientação. Antes disso, é da equipe, e a orientação só acompanha.
+  const mine = version.submittedAt ? approver : !approver;
+
   return (
-    <div className="grid gap-4 rounded-md bg-marca-clara p-5">
-      <p className="max-w-prose text-lg">
+    <SheetRow
+      turn={mine}
+      className={cn(!mine && 'pt-7 md:pt-10')}
+      margin={<h2 className="text-lg">{mine ? 'Sua vez' : 'Próximo passo'}</h2>}
+    >
+      <p className={cn('max-w-prose text-lg text-pretty', mine && 'font-semibold')}>
         {pendingMessage({
           approver,
           incomplete,
@@ -159,7 +189,7 @@ function PendingNotice({ project, version }: PendingProps) {
           hasAdvisor: project.team.advisors > 0,
         })}
       </p>
-      <div className="flex flex-wrap gap-3">
+      <div className="mt-4 flex flex-wrap gap-3">
         {!approver && !version.submittedAt && !incomplete && (
           <Button disabled={busy} onClick={onSubmit}>
             Enviar para aprovação
@@ -171,7 +201,7 @@ function PendingNotice({ project, version }: PendingProps) {
         {isRevision && (approver || version.createdBy.id === user.id) && (
           <Confirm
             trigger={
-              <Button variant="ghost" disabled={busy}>
+              <Button variant="outline" disabled={busy}>
                 Descartar revisão
               </Button>
             }
@@ -183,7 +213,7 @@ function PendingNotice({ project, version }: PendingProps) {
           />
         )}
       </div>
-    </div>
+    </SheetRow>
   );
 }
 
@@ -202,14 +232,16 @@ function Approval({
     return announce(approve.mutateAsync(version.revision), 'Termo aprovado');
   };
   return (
-    <div className="grid justify-items-start gap-4 border-t pt-6">
-      <p className="max-w-prose">
-        Ao aprovar, seu nome, a data e a hora ficam carimbados aqui, e esta versão não muda mais.
-      </p>
-      <Button variant="seal" disabled={approve.isPending} onClick={() => void onApprove()}>
-        Aprovar termo
-      </Button>
-    </div>
+    <SheetRow className="pt-9 md:items-start" margin={<h3 className="text-lg">Aprovação</h3>}>
+      <div className="canto-folha grid max-w-xl justify-items-start gap-4 border-2 border-dashed border-selo p-5 sm:p-7">
+        <p className="text-pretty">
+          Ao aprovar, seu nome, a data e a hora ficam carimbados aqui, e esta versão não muda mais.
+        </p>
+        <Button variant="seal" disabled={approve.isPending} onClick={() => void onApprove()}>
+          Aprovar termo
+        </Button>
+      </div>
+    </SheetRow>
   );
 }
 
@@ -238,15 +270,18 @@ function pendingMessage(state: {
 }
 
 function Document({
+  versions,
   version,
   previous,
 }: {
+  versions: CharterVersion[];
   version: CharterVersion;
   previous: CharterVersion | undefined;
 }) {
   const [comparing, setComparing] = useState(true);
   const base = comparing ? previous : undefined;
   const [problem, objective, ...others] = CHARTER_FIELDS;
+  const { day, time } = formatMoment(version.updatedAt);
 
   const text = ({ name, label }: (typeof CHARTER_FIELDS)[number]) => (
     <Section key={name} title={label} empty={!version[name] && !base?.[name]}>
@@ -257,23 +292,39 @@ function Document({
   );
 
   return (
-    <div className="grid gap-7">
-      {version.changeReason && (
-        <Section title="Por que o termo mudou">
-          <p className="whitespace-pre-wrap">{version.changeReason}</p>
-        </Section>
-      )}
-      {previous && (
-        <label className="flex w-fit cursor-pointer items-center gap-3">
-          <input
-            type="checkbox"
-            className="size-5"
-            checked={comparing}
-            onChange={(event) => setComparing(event.target.checked)}
-          />
-          Mostrar o que mudou desde a versão {previous.version}
-        </label>
-      )}
+    <>
+      {/* Abertura da folha: que versão é esta, por que existe e como comparar. */}
+      <SheetRow
+        className="gap-y-5 pt-7 pb-6 md:items-start md:pt-10 md:pb-9"
+        margin={<SheetNumber className={numberColor(version)}>{version.version}</SheetNumber>}
+      >
+        <div className="grid gap-5">
+          <div className="grid gap-1.5">
+            <h2 className="text-2xl sm:text-3xl">Termo de abertura, versão {version.version}</h2>
+            <p className="text-pretty text-tinta-suave">
+              Última gravação por {version.updatedBy.name} em {day}, às {time}
+            </p>
+          </div>
+          {versions.length > 1 && <VersionIndex versions={versions} shown={version} />}
+          {version.changeReason && (
+            <div className="max-w-[68ch] text-[1.0625rem] leading-relaxed">
+              <h3 className="text-lg">Por que o termo mudou</h3>
+              <p className="mt-1 wrap-break-word whitespace-pre-wrap">{version.changeReason}</p>
+            </div>
+          )}
+          {previous && (
+            <label className="flex w-fit cursor-pointer items-center gap-3 font-semibold">
+              <input
+                type="checkbox"
+                className="size-5 shrink-0"
+                checked={comparing}
+                onChange={(event) => setComparing(event.target.checked)}
+              />
+              <span>Mostrar o que mudou desde a versão&nbsp;{previous.version}</span>
+            </label>
+          )}
+        </div>
+      </SheetRow>
       {problem && text(problem)}
       {objective && text(objective)}
       <Section
@@ -292,18 +343,18 @@ function Document({
         title="Período"
         empty={!version.startDate && !version.expectedEndDate && !base?.startDate}
       >
-        <dl className="grid w-fit grid-cols-[auto_1fr] gap-x-5 gap-y-1">
+        <dl className="grid w-fit gap-x-5 sm:grid-cols-[auto_1fr] sm:gap-y-1">
           <dt className="text-tinta-suave">Início</dt>
           <dd>
             <DayDiff before={base} after={version} field="startDate" />
           </dd>
-          <dt className="text-tinta-suave">Previsão de término</dt>
+          <dt className="text-tinta-suave max-sm:mt-2">Previsão de término</dt>
           <dd>
             <DayDiff before={base} after={version} field="expectedEndDate" />
           </dd>
         </dl>
       </Section>
-    </div>
+    </>
   );
 }
 
@@ -330,42 +381,10 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <section className="grid gap-1.5">
-      <h3 className="text-lg">{title}</h3>
-      <div className="max-w-[68ch] text-[1.0625rem] leading-relaxed break-words">
+    <SheetRow className="md:py-5" margin={<h3 className="text-lg">{title}</h3>}>
+      <div className="max-w-[68ch] text-[1.0625rem] leading-relaxed wrap-break-word">
         {empty ? <p className="text-tinta-suave">Não preenchido</p> : children}
       </div>
-    </section>
-  );
-}
-
-function VersionList({ versions, shown }: { versions: CharterVersion[]; shown: CharterVersion }) {
-  if (versions.length < 2) return null;
-  return (
-    <nav aria-labelledby="versoes" className="grid content-start gap-3 lg:border-l-2 lg:pl-6">
-      <h2 id="versoes" className="text-lg">
-        Versões
-      </h2>
-      <ul className="grid gap-1">
-        {versions.map((version) => (
-          <li key={version.version}>
-            <Link
-              to={`?versao=${version.version}`}
-              aria-current={version === shown ? 'page' : undefined}
-              className="grid rounded-md px-3 py-2.5 hover:bg-caneta-clara aria-[current=page]:bg-papel"
-            >
-              <span className="font-semibold">Versão {version.version}</span>
-              <span className="text-[0.9375rem] text-tinta-suave">
-                {version.approvedAt
-                  ? `Aprovada em ${formatMoment(version.approvedAt).day}`
-                  : version.submittedAt
-                    ? 'Espera aprovação'
-                    : 'Em escrita'}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    </SheetRow>
   );
 }
