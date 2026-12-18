@@ -1,0 +1,19 @@
+node_modules/
+dist/
+coverage/
+
+# Variáveis de ambiente: só os exemplos vão para o repositório
+.env
+.env.*
+!.env.example
+
+# Banco e e-mails do modo local sem Docker
+.dados/
+
+*.log
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+
+# Preferências pessoais do Claude Code
+.claude/settings.local.json
