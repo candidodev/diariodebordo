@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Prancha da identidade visual</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  body { width: 1400px; padding: 56px; display: grid; gap: 56px; }
+  .dupla { display: grid; grid-template-columns: 1.35fr 1fr; gap: 24px; }
+  .painel { border-radius: var(--canto-folha); padding: 56px; display: grid; place-items: center; min-height: 260px; }
+  h2 { font-size: 30px; margin-bottom: 20px; }
+  .estojo { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .cor { border-radius: var(--canto-folha); padding: 26px 24px; min-height: 210px; display: grid; align-content: space-between; gap: 24px; color: var(--folha); }
+  .cor b { font: 650 24px/1.15 var(--fonte-titulo); display: block; }
+  .cor code, .base code { font: 400 15px var(--fonte-texto); }
+  .base { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin-top: 20px; }
+  .base div { border-radius: 3px 12px 12px 3px; padding: 14px 16px; min-height: 84px; border: 1px solid var(--pauta); font-weight: 600; line-height: 1.3; }
+  .base code { display: block; font-weight: 400; }
+  .folha { background: var(--folha); border: 1px solid var(--pauta); border-radius: var(--canto-folha); padding: 32px; }
+  .tres { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 20px; }
+  .numero { font: 700 104px/0.9 var(--fonte-titulo); letter-spacing: -0.03em; }
+  .legenda { color: var(--tinta-suave); margin-top: 14px; }
+  .carimbo { border: 3px solid var(--selo); border-radius: 8px; color: var(--selo); padding: 16px 24px; width: fit-content; }
+  .marca { background: linear-gradient(transparent 8%, var(--marca) 8% 92%, transparent 92%); padding: 0 .3em; margin-left: -.3em; }
+  del { color: var(--correcao); text-decoration-thickness: 2px; }
+  ins { color: var(--caneta-forte); background: var(--caneta-clara); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .caderno { flex: none; width: 150px; height: 200px; border-radius: 3px 20px 20px 3px; background: var(--capa); display: flex; overflow: hidden; }
+  .caderno i { flex: none; width: 22px; background: var(--lombada); }
+  .caderno span { margin: 18px; height: 78px; flex: 1; background: var(--folha); border-radius: 6px; box-shadow: inset 0 0 0 2px var(--caneta); padding: 10px; font: 600 14px/1.15 var(--fonte-titulo); }
+</style>
+</head>
+<body>
+  <section class="dupla">
+    <div class="painel" style="background:var(--folha);border:1px solid var(--pauta)"><img src="../marca/logo.svg" width="620" alt="Diário de Bordo"></div>
+    <div class="painel" style="background:var(--lombada)"><img src="../marca/logo-negativo.svg" width="400" alt="Diário de Bordo em negativo"></div>
+  </section>
+
+  <section>
+    <h2>Cada cor tem um trabalho, como no estojo</h2>
+    <div class="estojo">
+      <div class="cor" style="background:var(--caneta)"><b>Caneta azul escreve</b><div>Botões, links, texto novo, número do que ainda está em escrita<br><code>#2138C0</code></div></div>
+      <div class="cor" style="background:var(--marca);color:var(--tinta)"><b>Marca-texto pede atenção</b><div>O que espera alguém: uma vez por pessoa, no próximo passo<br><code>#FFE14D</code></div></div>
+      <div class="cor" style="background:var(--selo)"><b>Carimbo aprova</b><div>Aprovado, ativado, concluído, protegido. É o verde da capa<br><code>#0C5440</code></div></div>
+      <div class="cor" style="background:var(--correcao)"><b>Caneta vermelha corrige</b><div>Erro de preenchimento, trecho riscado, ação que apaga<br><code>#B4231A</code></div></div>
+    </div>
+    <div class="base">
+      <div style="background:var(--papel)">Papel<code>#E9F1E4</code></div>
+      <div style="background:var(--folha)">Folha<code>#FDFEFB</code></div>
+      <div style="background:var(--pauta)">Pauta<code>#C5D6C0</code></div>
+      <div style="background:var(--traco);color:var(--folha)">Traço<code>#6F8570</code></div>
+      <div style="background:var(--tinta);color:var(--folha)">Tinta<code>#16213A</code></div>
+      <div style="background:var(--lombada);color:var(--folha)">Lombada<code>#083D2F</code></div>
+    </div>
+  </section>
+
+  <section class="dupla">
+    <div class="folha">
+      <div class="titulo" style="font-size:62px;font-weight:700">Besley</div>
+      <div class="titulo" style="font-size:30px;margin-top:10px">Germinação de feijão em solos salinos</div>
+      <p class="legenda">Títulos e números. Vem das letras Clarendon, de rótulos e livros de registro.</p>
+    </div>
+    <div class="folha">
+      <div style="font-size:40px;font-weight:700;line-height:1.1">Atkinson Hyperlegible</div>
+      <div style="font-size:30px;margin-top:14px">I l 1 &nbsp; O 0 &nbsp; 150 mmol/L</div>
+      <p class="legenda">Todo o resto. Feita para letras e números que não se confundem, como um dado exige.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>As peças do caderno</h2>
+    <div class="tres">
+      <div class="folha" style="display:flex;gap:28px;align-items:center">
+        <div class="caderno"><i></i><span>Filtro de água</span></div>
+        <div><h3 style="font-size:22px">Caderno</h3><p class="legenda">Cada projeto é um. Reto na lombada, redondo do outro lado: a mesma forma do logo e de toda folha do sistema.</p></div>
+      </div>
+      <div class="folha">
+        <span class="numero" style="color:var(--selo)">1</span> <span class="numero" style="color:var(--caneta);margin-left:26px">2</span>
+        <p class="legenda">Número da folha. Azul enquanto se escreve, verde depois de aprovado.</p>
+      </div>
+      <div class="folha">
+        <div class="carimbo"><div class="titulo" style="font-size:24px">Aprovado</div><b style="font-weight:600">Caio Lima</b><div style="font-size:15px">18 de dezembro de 2026, às 16:39</div></div>
+        <p class="legenda">Carimbo: o quê, quem e quando.</p>
+      </div>
+      <div class="folha" style="grid-column:span 2">
+        <p style="font-size:24px;line-height:1.6">Medir a taxa de germinação <ins>e o comprimento da raiz</ins> em <del>cinco</del> <ins>quatro</ins> concentrações.</p>
+        <p class="legenda">No caderno de pesquisa não se apaga: risca-se e escreve-se ao lado. A comparação entre versões faz igual.</p>
+      </div>
+      <div class="folha">
+        <p style="font-size:22px;font-weight:600;line-height:1.5"><span class="marca">Leia e aprove o termo.</span></p>
+        <p class="legenda">Marca-texto: de quem é a vez.</p>
+      </div>
+    </div>
+  </section>
+</body>
+</html>
