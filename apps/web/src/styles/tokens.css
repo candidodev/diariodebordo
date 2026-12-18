@@ -18,12 +18,15 @@
   --lombada: #083d2f;
   --lombada-clara: #9cc3ab;
 
+  /* A linha que separa a margem do texto, em toda folha */
+  --margem: #a9c2a6;
+
   /* Caneta azul: ações, links, texto novo */
   --caneta: #2138c0;
   --caneta-forte: #182a94;
   --caneta-clara: #e3e8fb;
 
-  /* Marca-texto: o que espera alguém */
+  /* Marca-texto: a vez de quem está olhando, e nada mais */
   --marca: #ffe14d;
   --marca-clara: #fff3b0;
 
@@ -35,9 +38,13 @@
   --correcao: #b4231a;
   --correcao-clara: #fbe4e0;
 
-  /* Canto de caderno: reto na lombada, redondo do outro lado */
-  --canto-folha: 3px 1.5rem 1.5rem 3px;
-  --raio: 0.5rem;
+  /*
+   * Uma forma só, em qualquer tamanho: o "D" do logo. Reto na lombada, redondo na abertura.
+   * Nos botões, o lado redondo tem metade da altura e vira meio círculo.
+   */
+  --canto-folha: 3px 2rem 2rem 3px;
+  --canto-peca: 3px 1.375rem 1.375rem 3px;
+  --canto-campo: 3px 0.875rem 0.875rem 3px;
 
   --fonte-titulo: 'Besley Variable', 'Rockwell', 'Georgia', serif;
   --fonte-texto: 'Atkinson Hyperlegible Next Variable', 'Verdana', sans-serif;

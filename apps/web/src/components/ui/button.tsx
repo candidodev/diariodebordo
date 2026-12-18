@@ -4,7 +4,7 @@ import { cn } from 'cn';
 import { Slot } from 'radix-ui';
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md text-base font-semibold whitespace-nowrap transition-[color,background-color,border-color] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 canto-peca text-base font-semibold whitespace-nowrap transition-[color,background-color,border-color] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -13,14 +13,14 @@ const buttonVariants = cva(
         seal: 'bg-selo text-folha hover:bg-lombada',
         destructive: 'bg-destructive text-folha hover:bg-correcao/90',
         outline:
-          'border border-input bg-folha text-tinta hover:border-caneta hover:text-caneta-forte',
+          'border border-input bg-folha text-tinta hover:border-caneta hover:bg-caneta-clara hover:text-caneta-forte',
         ghost: 'text-caneta hover:bg-accent hover:text-accent-foreground',
         link: 'text-primary underline underline-offset-4 hover:text-caneta-forte',
       },
       size: {
         /** 44px: alvo de toque confortável para usar no laboratório, com uma mão só. */
-        default: 'h-11 px-5',
-        sm: 'h-9 px-3 text-[0.9375rem]',
+        default: 'h-11 pr-6 pl-5',
+        sm: 'h-9 pr-4 pl-3 text-[0.9375rem]',
         icon: 'size-11',
       },
     },

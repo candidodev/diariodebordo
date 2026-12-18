@@ -23,6 +23,7 @@
   --color-selo-claro: var(--selo-claro);
   --color-correcao: var(--correcao);
   --color-correcao-clara: var(--correcao-clara);
+  --color-margem: var(--margem);
 
   --font-sans: var(--fonte-texto);
   --font-titulo: var(--fonte-titulo);
@@ -47,13 +48,24 @@
   --color-input: var(--traco);
   --color-ring: var(--caneta);
   --radius-sm: 0.25rem;
-  --radius-md: var(--raio);
+  --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
 
   --animate-carimbar: carimbar 260ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  --animate-abrir-capa: abrir-capa 750ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
 }
 
-/* O único movimento que o sistema faz por conta própria: o carimbo caindo na hora da aprovação. */
+/* O caderno abre depois do login, girando na lombada. */
+@keyframes abrir-capa {
+  from {
+    transform: perspective(160rem) rotateY(0);
+  }
+  to {
+    transform: perspective(160rem) rotateY(-92deg);
+  }
+}
+
+/* O carimbo cai na hora da aprovação. */
 @keyframes carimbar {
   from {
     opacity: 0;
@@ -69,6 +81,10 @@
   * {
     border-color: var(--pauta);
   }
+  /* Quem navega por teclado não perde o campo em foco atrás da barra de gravar. */
+  :root:has([data-barra-fixa]) {
+    scroll-padding-bottom: 7rem;
+  }
   :root {
     color-scheme: light;
     scrollbar-gutter: stable;
@@ -80,13 +96,19 @@
     font-family: var(--fonte-texto);
     line-height: 1.5;
   }
-  /* Nas telas de capa, o verde vai até a borda, por baixo da barra de rolagem. */
-  body:has([data-capa]) {
-    background: var(--capa);
+  /* Em tela estreita a capa ocupa tudo: o verde vai até a borda, por baixo da barra de rolagem. */
+  @variant max-lg {
+    body:has([data-capa]) {
+      background: var(--capa);
+    }
   }
   /* O espaço da barra já é reservado acima; o diálogo não precisa compensar de novo. */
   html body[data-scroll-locked] {
     margin-right: 0 !important;
+  }
+  /* O escuro do diálogo não alcança esse espaço. Pinta da mesma cor, para não sobrar uma faixa clara. */
+  html:has([data-slot='alert-dialog-overlay'][data-state='open']) {
+    background: color-mix(in srgb, var(--lombada) 60%, var(--papel));
   }
   h1,
   h2,
@@ -109,6 +131,78 @@
 
 @utility canto-folha {
   border-radius: var(--canto-folha);
+}
+@utility canto-peca {
+  border-radius: var(--canto-peca);
+}
+@utility canto-campo {
+  border-radius: var(--canto-campo);
+}
+
+/*
+ * Capa e etiqueta: o símbolo do logo em tamanho de caderno, ou de tela inteira.
+ * Quem usa define a curva da capa e o respiro em volta da etiqueta. A curva de dentro é a de fora
+ * menos o respiro, para as duas correrem em paralelo, como no logo.
+ */
+@utility canto-capa {
+  border-radius: 3px var(--curva) var(--curva) 3px;
+}
+@utility etiqueta {
+  --curva-etiqueta: calc(var(--curva) - var(--respiro));
+  border-radius: 3px var(--curva-etiqueta) var(--curva-etiqueta) 3px;
+  background-color: var(--folha);
+  box-shadow:
+    inset 0 0 0 var(--moldura) var(--folha),
+    inset 0 0 0 calc(var(--moldura) + var(--fio)) var(--caneta);
+}
+
+/* Título da página e a pergunta da pesquisa: as duas vezes em que a letra é grande. */
+@utility letra-titulo {
+  font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+@utility letra-pergunta {
+  font-size: clamp(1.5rem, 1.2rem + 1.3vw, 2.125rem);
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+}
+
+/*
+ * A folha do caderno. A margem diz quem, quando ou qual; à direita da linha fica o quê.
+ * A linha (`linha-margem`) é da folha, e não de cada trecho, para descer inteira de ponta a ponta.
+ * No celular não sobra largura para a margem: o que estaria nela vai para cima do texto.
+ */
+@utility folha {
+  border-radius: var(--canto-folha);
+  border: 1px solid var(--pauta);
+  background-color: var(--folha);
+  @variant md {
+    --largura-margem: 12rem;
+  }
+  @variant lg {
+    --largura-margem: 13.5rem;
+  }
+}
+@utility linha-margem {
+  background-color: var(--folha);
+  @variant md {
+    background-image: linear-gradient(var(--margem), var(--margem));
+    background-size: 1px 100%;
+    background-position: var(--largura-margem) 0;
+    background-repeat: no-repeat;
+  }
+}
+
+/* Campo de escrita longa: uma linha por linha de texto (`lh`), logo abaixo de onde ele se apoia. */
+@utility pautado {
+  background-image: repeating-linear-gradient(
+    transparent 0 calc(1lh - 1px),
+    var(--pauta) calc(1lh - 1px) 1lh
+  );
+  background-position-y: -0.3rem;
+  background-origin: content-box;
+  background-clip: content-box;
 }
 
 /* Passada de marca-texto atrás da frase que pede ação. */
