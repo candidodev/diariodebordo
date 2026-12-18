@@ -1,0 +1,8 @@
+node_modules
+dist
+coverage
+.dados
+package-lock.json
+apps/api/drizzle
+docs
+*.md
