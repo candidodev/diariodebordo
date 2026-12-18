@@ -3,6 +3,7 @@ import { Link, Outlet, useParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { LogoMark } from '@/components/brand/logo';
+import { OpeningCover } from '@/components/cover-board';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,7 +13,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { messageOf } from '@/lib/forms';
 import { projectQuery } from '@/lib/queries';
-import { useUser } from '@/lib/session';
+import { useSession, useUser } from '@/lib/session';
 
 const initials = (name: string) =>
   name
@@ -30,8 +31,10 @@ const initials = (name: string) =>
  */
 export function Shell() {
   const { projectId } = useParams();
+  const { opening, onOpen } = useSession();
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[5rem_1fr]">
+      {opening && <OpeningCover onOpen={onOpen} />}
       <a
         href="#conteudo"
         className="sr-only z-50 rounded-md bg-folha px-4 py-3 font-semibold focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
@@ -46,7 +49,7 @@ export function Shell() {
         >
           <LogoMark tone="negative" className="size-9 md:size-11" />
         </Link>
-        <div className="flex min-w-0 flex-1 items-center md:[writing-mode:vertical-rl]">
+        <div className="flex min-w-0 flex-1 items-center md:mt-2 md:[writing-mode:vertical-rl]">
           {projectId ? <SpineCode projectId={projectId} /> : <SpineTitle>Projetos</SpineTitle>}
         </div>
         <AccountMenu />
@@ -61,7 +64,11 @@ export function Shell() {
 }
 
 function SpineTitle({ children }: { children: string }) {
-  return <span className="truncate font-titulo font-semibold tracking-wide">{children}</span>;
+  return (
+    <span className="truncate font-titulo text-lg font-semibold tracking-wide md:text-2xl">
+      {children}
+    </span>
+  );
 }
 
 function SpineCode({ projectId }: { projectId: string }) {
@@ -73,7 +80,7 @@ function AccountMenu() {
   const { user, signOut } = useUser();
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="grid size-11 cursor-pointer place-items-center rounded-full bg-capa font-semibold hover:bg-folha hover:text-lombada focus-visible:outline-marca">
+      <DropdownMenuTrigger className="canto-peca grid size-11 cursor-pointer place-items-center bg-capa pr-1 font-semibold transition-colors hover:bg-folha hover:text-lombada focus-visible:outline-marca">
         <span>
           {initials(user.name)}
           <span className="sr-only">, conta de {user.name}</span>

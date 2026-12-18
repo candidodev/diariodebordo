@@ -1,35 +1,36 @@
 import type { ReactNode } from 'react';
 import { Logo } from '@/components/brand/logo';
+import { CoverBoard } from '@/components/cover-board';
+
+const PROMISE = 'Registre sua pesquisa do começo ao fim, com a orientação acompanhando.';
 
 /**
- * A porta de entrada é a capa do caderno, e o formulário é a etiqueta colada nela:
- * nome, escola, de quem é. Quem já encapou caderno reconhece.
+ * A porta de entrada é o logo em tamanho de tela: o "D" é a capa do caderno, o formulário é a etiqueta
+ * colada nela e o nome vem ao lado. A lombada fica onde vai estar depois de entrar.
+ * Em tela estreita a capa ocupa tudo, e o nome vai para cima da etiqueta.
  */
-export function Cover({
-  title,
-  intro,
-  children,
-}: {
-  title: string;
-  intro?: ReactNode;
-  children: ReactNode;
-}) {
+export function Cover({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div data-capa className="flex min-h-dvh bg-capa">
+    <div data-capa className="flex min-h-dvh">
       <title>{`${title} | Diário de Bordo`}</title>
-      <div className="w-5 shrink-0 bg-lombada sm:w-16 lg:w-24" />
-      <main className="grid flex-1 content-start justify-items-center gap-8 px-4 py-8 sm:py-12">
-        <Logo tone="negative" className="w-64 sm:w-88" />
-        <section className="w-full max-w-xl rounded-xl bg-folha p-2.5">
-          <div className="grid gap-7 rounded-lg border-2 border-caneta px-5 py-7 sm:px-9 sm:py-9">
-            <div className="grid gap-2">
-              <h1 className="text-3xl sm:text-4xl">{title}</h1>
-              {intro && <p className="text-lg text-tinta-suave">{intro}</p>}
-            </div>
-            {children}
-          </div>
+      <CoverBoard>
+        <div className="grid w-full max-w-md gap-4 lg:hidden">
+          <Logo tone="negative" className="w-60 sm:w-80" />
+          <p className="max-w-sm text-lg leading-snug text-folha">{PROMISE}</p>
+        </div>
+        <section className="etiqueta grid w-full max-w-md gap-6 py-9 pr-10 pl-8 sm:py-11 sm:pr-16 sm:pl-11">
+          <h1 className="text-3xl sm:text-4xl">{title}</h1>
+          {children}
         </section>
-      </main>
+      </CoverBoard>
+      <header className="hidden min-w-0 flex-1 content-center gap-7 pr-6 pl-[5vw] lg:grid">
+        <p className="font-titulo text-[clamp(4rem,7.4vw,9rem)] leading-[0.95] font-bold tracking-[-0.035em] whitespace-nowrap">
+          Diário
+          <br />
+          de Bordo
+        </p>
+        <p className="max-w-[26ch] text-2xl leading-snug text-pretty">{PROMISE}</p>
+      </header>
     </div>
   );
 }
