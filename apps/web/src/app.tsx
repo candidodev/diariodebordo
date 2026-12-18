@@ -10,6 +10,7 @@ import {
 import type { Location } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { LogoMark } from '@/components/brand/logo';
+import { Shell } from '@/components/shell';
 import { Button } from '@/components/ui/button';
 import { Toaster } from '@/components/ui/sonner';
 import { ApiError } from '@/lib/api';
@@ -18,6 +19,12 @@ import { ForgotPassword } from '@/pages/acesso/forgot-password';
 import { ResetPassword } from '@/pages/acesso/reset-password';
 import { SignIn } from '@/pages/acesso/sign-in';
 import { SignUp } from '@/pages/acesso/sign-up';
+import { NewProject } from '@/pages/projetos/new-project';
+import { Projects } from '@/pages/projetos/projects';
+import { Overview } from '@/pages/projeto/overview';
+import { ProjectData } from '@/pages/projeto/project-data';
+import { ProjectLayout } from '@/pages/projeto/project-layout';
+import { Team } from '@/pages/projeto/team';
 
 /** Tela de abertura, enquanto a sessão é recuperada. */
 function Opening() {
@@ -30,6 +37,16 @@ function Opening() {
       <LogoMark className="size-16 animate-in delay-300 duration-500 fill-mode-backwards fade-in-0" />
     </div>
   );
+}
+
+function RequireSession() {
+  const { user, signedOut } = useSession();
+  const location = useLocation();
+  if (user === undefined) return <Opening />;
+  if (user) return <Outlet />;
+  // Quem caiu aqui por um link volta para ele depois de entrar. Quem saiu por vontade própria, não:
+  // em computador compartilhado, a próxima pessoa não deve cair na página da anterior.
+  return <Navigate to="/entrar" replace state={signedOut ? null : { from: location }} />;
 }
 
 function GuestOnly() {
@@ -85,6 +102,27 @@ const router = createBrowserRouter([
       },
       { path: '/esqueci-a-senha', element: <ForgotPassword /> },
       { path: '/redefinir-senha', element: <ResetPassword /> },
+      {
+        element: <RequireSession />,
+        children: [
+          {
+            element: <Shell />,
+            children: [
+              { path: '/projetos', element: <Projects /> },
+              { path: '/projetos/novo', element: <NewProject /> },
+              {
+                path: '/projetos/:projectId',
+                element: <ProjectLayout />,
+                children: [
+                  { index: true, element: <Overview /> },
+                  { path: 'dados', element: <ProjectData /> },
+                  { path: 'equipe', element: <Team /> },
+                ],
+              },
+            ],
+          },
+        ],
+      },
       {
         path: '*',
         element: (
