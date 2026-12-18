@@ -1,0 +1,46 @@
+# Ambiente local com PostgreSQL e caixa de e-mail de teste.
+#   docker compose up --build
+#   npm run dev -w @diario/web
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: diario
+      POSTGRES_PASSWORD: diario
+      POSTGRES_DB: diario
+    ports:
+      # 5433 no computador, para não brigar com um PostgreSQL já instalado na 5432.
+      - '127.0.0.1:5433:5432'
+    volumes:
+      - banco:/var/lib/postgresql
+    healthcheck:
+      # Pela rede (-h), e não pelo soquete: na primeira subida o soquete responde antes de a porta abrir.
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U diario -d diario']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Recebe todos os e-mails do ambiente local. Para ler: http://localhost:8025
+  email:
+    image: axllent/mailpit:v1.35
+    ports:
+      - '127.0.0.1:8025:8025'
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      # `development` aplica as migrações ao subir e dispensa https. Produção usa as próprias variáveis.
+      NODE_ENV: development
+      DATABASE_URL: postgres://diario:diario@db:5432/diario
+      SMTP_URL: smtp://email:1025
+      APP_URL: http://localhost:5173
+    ports:
+      - '127.0.0.1:3333:3333'
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  banco:
