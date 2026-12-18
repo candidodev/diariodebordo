@@ -1,0 +1,129 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource-variable/besley';
+@import '@fontsource-variable/atkinson-hyperlegible-next';
+@import './tokens.css';
+
+@theme inline {
+  --color-papel: var(--papel);
+  --color-folha: var(--folha);
+  --color-pauta: var(--pauta);
+  --color-traco: var(--traco);
+  --color-tinta: var(--tinta);
+  --color-tinta-suave: var(--tinta-suave);
+  --color-capa: var(--capa);
+  --color-lombada: var(--lombada);
+  --color-lombada-clara: var(--lombada-clara);
+  --color-caneta: var(--caneta);
+  --color-caneta-forte: var(--caneta-forte);
+  --color-caneta-clara: var(--caneta-clara);
+  --color-marca: var(--marca);
+  --color-marca-clara: var(--marca-clara);
+  --color-selo: var(--selo);
+  --color-selo-claro: var(--selo-claro);
+  --color-correcao: var(--correcao);
+  --color-correcao-clara: var(--correcao-clara);
+
+  --font-sans: var(--fonte-texto);
+  --font-titulo: var(--fonte-titulo);
+
+  /* Nomes que os componentes do shadcn/ui esperam, ligados à identidade. */
+  --color-background: var(--papel);
+  --color-foreground: var(--tinta);
+  --color-card: var(--folha);
+  --color-card-foreground: var(--tinta);
+  --color-popover: var(--folha);
+  --color-popover-foreground: var(--tinta);
+  --color-primary: var(--caneta);
+  --color-primary-foreground: var(--folha);
+  --color-secondary: var(--caneta-clara);
+  --color-secondary-foreground: var(--caneta-forte);
+  --color-muted: var(--papel);
+  --color-muted-foreground: var(--tinta-suave);
+  --color-accent: var(--caneta-clara);
+  --color-accent-foreground: var(--caneta-forte);
+  --color-destructive: var(--correcao);
+  --color-border: var(--pauta);
+  --color-input: var(--traco);
+  --color-ring: var(--caneta);
+  --radius-sm: 0.25rem;
+  --radius-md: var(--raio);
+  --radius-lg: 0.75rem;
+
+  --animate-carimbar: carimbar 260ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+/* O único movimento que o sistema faz por conta própria: o carimbo caindo na hora da aprovação. */
+@keyframes carimbar {
+  from {
+    opacity: 0;
+    transform: scale(1.35) rotate(-2deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--pauta);
+  }
+  :root {
+    color-scheme: light;
+    scrollbar-gutter: stable;
+    accent-color: var(--caneta);
+  }
+  body {
+    background: var(--papel);
+    color: var(--tinta);
+    font-family: var(--fonte-texto);
+    line-height: 1.5;
+  }
+  /* Nas telas de capa, o verde vai até a borda, por baixo da barra de rolagem. */
+  body:has([data-capa]) {
+    background: var(--capa);
+  }
+  /* O espaço da barra já é reservado acima; o diálogo não precisa compensar de novo. */
+  html body[data-scroll-locked] {
+    margin-right: 0 !important;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--fonte-titulo);
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  ::selection {
+    background: var(--marca);
+    color: var(--tinta);
+  }
+  :focus-visible {
+    outline: 3px solid var(--caneta);
+    outline-offset: 2px;
+  }
+}
+
+@utility canto-folha {
+  border-radius: var(--canto-folha);
+}
+
+/* Passada de marca-texto atrás da frase que pede ação. */
+@utility marca-texto {
+  background: linear-gradient(transparent 8%, var(--marca) 8% 92%, transparent 92%);
+  box-decoration-break: clone;
+  padding-inline: 0.3em;
+  margin-inline: -0.3em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
