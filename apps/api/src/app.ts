@@ -20,6 +20,12 @@ import { createAuthController } from './modules/auth/auth.controller.ts';
 import { authRoutes } from './modules/auth/auth.routes.ts';
 import { createAuthService } from './modules/auth/auth.service.ts';
 import { createAccessTokens } from './modules/auth/tokens.ts';
+import { createMembersController } from './modules/members/members.controller.ts';
+import { membersRoutes } from './modules/members/members.routes.ts';
+import { createMembersService } from './modules/members/members.service.ts';
+import { createProjectsController } from './modules/projects/projects.controller.ts';
+import { projectsRoutes } from './modules/projects/projects.routes.ts';
+import { createProjectsService } from './modules/projects/projects.service.ts';
 
 const API_BASE = '/api';
 
@@ -40,7 +46,11 @@ export function createApp({ env, db, mailer, logger, limits }: AppDependencies):
     cookiePath: `${API_BASE}/auth`,
     secure: env.NODE_ENV === 'production',
   });
-  const routes = [authRoutes(authController, limits)];
+  const routes = [
+    authRoutes(authController, limits),
+    projectsRoutes(createProjectsController(createProjectsService({ db }))),
+    ...membersRoutes(createMembersController(createMembersService({ db, mailer, appUrl }))),
+  ];
 
   const app = express();
   app.set('trust proxy', env.TRUST_PROXY);
