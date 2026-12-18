@@ -1,0 +1,30 @@
+/* As cores vêm do site, para a prancha e o mapa nunca contarem uma história diferente dele. */
+@import '../../apps/web/src/styles/tokens.css';
+@font-face {
+  font-family: 'Besley Variable';
+  src: url('../../node_modules/@fontsource-variable/besley/files/besley-latin-wght-normal.woff2');
+  font-weight: 400 900;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next Variable';
+  src: url('../../node_modules/@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2');
+  font-weight: 200 800;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+body {
+  background: var(--papel);
+  color: var(--tinta);
+  font: 400 17px/1.45 var(--fonte-texto);
+}
+h1,
+h2,
+h3,
+.titulo {
+  font-family: var(--fonte-titulo);
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
