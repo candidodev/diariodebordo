@@ -1,0 +1,44 @@
+/*
+ * Identidade visual do Diário de Bordo. O porquê de cada escolha está em docs/identidade-visual.md.
+ *
+ * Cada cor tem um trabalho, como no estojo:
+ *   caneta azul escreve, marca-texto pede atenção, carimbo verde aprova, caneta vermelha corrige.
+ */
+:root {
+  /* Papel e tinta */
+  --papel: #e9f1e4;
+  --folha: #fdfefb;
+  --pauta: #c5d6c0;
+  --traco: #6f8570;
+  --tinta: #16213a;
+  --tinta-suave: #48566b;
+
+  /* Capa do caderno */
+  --capa: #0c5440;
+  --lombada: #083d2f;
+  --lombada-clara: #9cc3ab;
+
+  /* Caneta azul: ações, links, texto novo */
+  --caneta: #2138c0;
+  --caneta-forte: #182a94;
+  --caneta-clara: #e3e8fb;
+
+  /* Marca-texto: o que espera alguém */
+  --marca: #ffe14d;
+  --marca-clara: #fff3b0;
+
+  /* Carimbo: aprovado e protegido. Usa o verde da capa. */
+  --selo: var(--capa);
+  --selo-claro: #d5ebdd;
+
+  /* Caneta vermelha: erro e trecho riscado */
+  --correcao: #b4231a;
+  --correcao-clara: #fbe4e0;
+
+  /* Canto de caderno: reto na lombada, redondo do outro lado */
+  --canto-folha: 3px 1.5rem 1.5rem 3px;
+  --raio: 0.5rem;
+
+  --fonte-titulo: 'Besley Variable', 'Rockwell', 'Georgia', serif;
+  --fonte-texto: 'Atkinson Hyperlegible Next Variable', 'Verdana', sans-serif;
+}
