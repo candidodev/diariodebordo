@@ -13,6 +13,7 @@
   ],
   "scripts": {
     "dev": "concurrently --kill-others --names api,web --prefix-colors green,blue \"npm run dev -w @diario/api\" \"npm run dev -w @diario/web\"",
+    "demo": "npm run demo -w @diario/api",
     "build": "npm run build -w @diario/web",
     "test": "npm run test --workspaces --if-present",
     "lint": "eslint .",
