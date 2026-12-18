@@ -5,6 +5,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import type {
+  CharterVersion,
   CreateProjectInput,
   Invitation,
   InviteMemberInput,
@@ -13,6 +14,7 @@ import type {
   ProjectEventPage,
   ProjectRole,
   ProjectStatus,
+  SaveCharterInput,
   UpdateProjectInput,
 } from '@diario/shared';
 import { api } from './api';
@@ -37,6 +39,12 @@ export const membersQuery = (id: string) =>
   queryOptions({
     queryKey: ['project', id, 'members'],
     queryFn: () => api<Member[]>('GET', `/projects/${id}/members`),
+  });
+
+export const charterQuery = (id: string) =>
+  queryOptions({
+    queryKey: ['project', id, 'charter'],
+    queryFn: () => api<CharterVersion[]>('GET', `/projects/${id}/charter`),
   });
 
 export const eventsQuery = (id: string) =>
@@ -114,4 +122,26 @@ export const useChangeRole = (id: string) =>
 export const useRemoveMember = (id: string) =>
   useProjectMutation(id, (userId: string) =>
     api<Member[]>('DELETE', `/projects/${id}/members/${userId}`),
+  );
+
+const pendingPath = (id: string) => `/projects/${id}/charter/pending`;
+
+export const useSaveCharter = (id: string) =>
+  useProjectMutation(id, (input: SaveCharterInput) =>
+    api<CharterVersion>('PUT', pendingPath(id), input),
+  );
+
+export const useSubmitCharter = (id: string) =>
+  useProjectMutation(id, (expectedRevision: number) =>
+    api<CharterVersion>('POST', `${pendingPath(id)}/submit`, { expectedRevision }),
+  );
+
+export const useApproveCharter = (id: string) =>
+  useProjectMutation(id, (expectedRevision: number) =>
+    api<CharterVersion>('POST', `${pendingPath(id)}/approve`, { expectedRevision }),
+  );
+
+export const useDiscardCharter = (id: string) =>
+  useProjectMutation(id, (expectedRevision: number) =>
+    api<undefined>('DELETE', `${pendingPath(id)}?expectedRevision=${expectedRevision}`),
   );

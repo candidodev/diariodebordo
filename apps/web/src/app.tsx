@@ -21,6 +21,8 @@ import { SignIn } from '@/pages/acesso/sign-in';
 import { SignUp } from '@/pages/acesso/sign-up';
 import { NewProject } from '@/pages/projetos/new-project';
 import { Projects } from '@/pages/projetos/projects';
+import { Charter } from '@/pages/projeto/charter';
+import { CharterEdit } from '@/pages/projeto/charter-edit';
 import { Overview } from '@/pages/projeto/overview';
 import { ProjectData } from '@/pages/projeto/project-data';
 import { ProjectLayout } from '@/pages/projeto/project-layout';
@@ -117,6 +119,8 @@ const router = createBrowserRouter([
                   { index: true, element: <Overview /> },
                   { path: 'dados', element: <ProjectData /> },
                   { path: 'equipe', element: <Team /> },
+                  { path: 'termo', element: <Charter /> },
+                  { path: 'termo/editar', element: <CharterEdit /> },
                 ],
               },
             ],
