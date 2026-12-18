@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Mapa da jornada</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  body { width: 1400px; padding: 48px 56px 56px; display: grid; gap: 34px; }
+  .etapa { display: grid; gap: 14px; }
+  .etapa > header { display: flex; align-items: baseline; gap: 18px; }
+  .etapa h2 { font-size: 30px; }
+  .estado { color: var(--tinta-suave); }
+  .pista { position: relative; display: grid; grid-template-columns: 130px repeat(7, 1fr); column-gap: 18px; row-gap: 44px; background: var(--folha); border: 1px solid var(--pauta); border-radius: var(--canto-folha); padding: 30px 28px; }
+  .quem { font-weight: 700; align-self: center; line-height: 1.2; }
+  .passo { position: relative; z-index: 1; background: var(--folha); border: 2px solid var(--caneta); border-radius: 3px 14px 14px 3px; padding: 13px 13px 12px; min-height: 104px; display: grid; align-content: start; gap: 6px; line-height: 1.22; }
+  .passo b { font-weight: 700; }
+  .passo small { font-size: 14px; color: var(--tinta-suave); }
+  .passo.selo { border-color: var(--selo); background: var(--selo-claro); }
+  .passo.fora { border: 2px dashed var(--traco); }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; overflow: visible; }
+  .vez { position: absolute; z-index: 3; background: var(--marca); font-size: 14px; font-weight: 700; padding: 2px 9px; border-radius: 4px; transform: translate(-50%, -50%); white-space: nowrap; }
+  .legenda { display: flex; flex-wrap: wrap; gap: 12px 34px; align-items: center; }
+  .legenda span { display: inline-flex; align-items: center; gap: 10px; }
+  .amostra { width: 30px; height: 22px; border-radius: 2px 7px 7px 2px; border: 2px solid var(--caneta); background: var(--folha); }
+</style>
+</head>
+<body>
+  <h1 style="font-size:44px">Do primeiro acesso à feira</h1>
+
+  <section class="etapa">
+    <header><h2>Etapa 1: abrir o projeto</h2><span class="estado">pronta</span></header>
+    <div class="pista" data-setas="convidar>aceitar enviar>aprovar">
+      <div class="quem" style="grid-area:1/1">Estudante</div>
+      <div class="passo" style="grid-area:1/2"><b>Cria a conta</b><small>RF01</small></div>
+      <div class="passo" style="grid-area:1/3"><b>Cria o projeto</b><small>RF02</small></div>
+      <div class="passo" id="convidar" style="grid-area:1/4"><b>Convida quem vai orientar</b><small>RF03</small></div>
+      <div class="passo" style="grid-area:1/5"><b>Escreve o termo enquanto espera</b><small>RF05</small></div>
+      <div class="passo" id="enviar" style="grid-area:1/6"><b>Envia para aprovação</b><small>RN03</small></div>
+      <div class="quem" style="grid-area:2/1">Orientação</div>
+      <div class="passo" style="grid-area:2/2"><b>Cria a conta</b><small>RF01</small></div>
+      <div class="passo" id="aceitar" style="grid-area:2/5"><b>Aceita o convite</b><small>RF03, RN01</small></div>
+      <div class="passo selo" id="aprovar" style="grid-area:2/7"><b>Lê e aprova o termo</b><small>RN03, RF06</small></div>
+      <div class="passo selo" style="grid-area:2/8"><b>Ativa o projeto</b><small>RF04, RN01</small></div>
+    </div>
+  </section>
+
+  <section class="etapa">
+    <header><h2>Etapa 2: registrar a pesquisa</h2><span class="estado">a seguir</span></header>
+    <div class="pista" data-setas="registrar>comentar responder>selar">
+      <div class="quem" style="grid-area:1/1">Estudante</div>
+      <div class="passo" style="grid-area:1/2"><b>Fotografa e anota no laboratório</b><small>RF07, RNF04</small></div>
+      <div class="passo" id="registrar" style="grid-area:1/3/auto/span 2"><b>Completa a entrada: textos, tabelas, fotos, vídeos e links</b><small>RF08</small></div>
+      <div class="passo" id="responder" style="grid-area:1/6"><b>Responde e ajusta</b><small>RF09</small></div>
+      <div class="quem" style="grid-area:2/1">Orientação e coorientação</div>
+      <div class="passo" id="comentar" style="grid-area:2/5"><b>Lê e comenta</b><small>RF09, RN05</small></div>
+      <div class="passo selo" id="selar" style="grid-area:2/7"><b>Sela a entrada</b><small>RF10, RN04</small></div>
+    </div>
+  </section>
+
+  <section class="etapa">
+    <header><h2>Etapa 3: mostrar a pesquisa</h2><span class="estado">a seguir</span></header>
+    <div class="pista">
+      <div class="quem" style="grid-area:1/1">Estudante</div>
+      <div class="passo" style="grid-area:1/2/auto/span 2"><b>Busca nos registros por data, autor, tag ou tipo</b><small>RF11</small></div>
+      <div class="passo" style="grid-area:1/4/auto/span 2"><b>Exporta em PDF ou Markdown com as mídias</b><small>RF12</small></div>
+      <div class="passo fora" style="grid-area:1/7/auto/span 2"><b>Apresenta na feira ou na banca</b><small>fora do sistema</small></div>
+      <div class="quem" style="grid-area:2/1">Orientação</div>
+      <div class="passo selo" style="grid-area:2/6"><b>Conclui o projeto</b><small>RF04</small></div>
+    </div>
+  </section>
+
+  <div class="legenda">
+    <span><i class="amostra"></i> escreve ou faz</span>
+    <span><i class="amostra" style="border-color:var(--selo);background:var(--selo-claro)"></i> aprova ou protege</span>
+    <span><i style="background:var(--marca);font-style:normal;font-weight:700;font-size:14px;padding:2px 9px;border-radius:4px">passa a vez</i> o projeto espera outra pessoa: é aqui que ele pode parar</span>
+  </div>
+
+<script>
+  // Desenha as passagens de vez entre as duas pistas.
+  for (const pista of document.querySelectorAll('[data-setas]')) {
+    const origem = pista.getBoundingClientRect();
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    for (const par of pista.dataset.setas.split(' ')) {
+      const [de, para] = par.split('>').map((id) => document.getElementById(id).getBoundingClientRect());
+      const x1 = de.right - origem.left - 26;
+      const y1 = de.bottom - origem.top;
+      const x2 = para.left - origem.left;
+      const y2 = para.top - origem.top + para.height / 2;
+      svg.innerHTML += `<path d="M${x1} ${y1}V${y2 - 12}Q${x1} ${y2} ${x1 + 12} ${y2}H${x2 - 9}" fill="none" stroke="#16213A" stroke-width="2.5"/><path d="M${x2 - 11} ${y2 - 7}L${x2 - 1} ${y2}L${x2 - 11} ${y2 + 7}Z" fill="#16213A"/>`;
+      const vez = document.createElement('span');
+      vez.className = 'vez';
+      vez.textContent = 'passa a vez';
+      vez.style.left = `${x1}px`;
+      vez.style.top = `${y1 + 22}px`;
+      pista.append(vez);
+    }
+    pista.append(svg);
+  }
+</script>
+</body>
+</html>
