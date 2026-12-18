@@ -79,7 +79,8 @@ Para rodar, veja o [README](README.md).
 - **Rota nova** usa o `route()` de [`http/route.ts`](apps/api/src/http/route.ts) e declara quem pode chamar: `public`, `user` ou `project`. A documentação em `/api-docs` sai sozinha.
 - **Mudou uma tabela?** Altere o `schema.ts` e rode `npm run db:generate -w @diario/api`. Não edite uma migração que já foi para a `main`.
 - **No site, use `announce()`** para avisar o resultado de uma ação. O motivo está no [próprio arquivo](apps/web/src/lib/announce.ts).
-- **Cores só pelos nomes da identidade** (`bg-folha`, `text-caneta`), nunca em código hexadecimal solto.
+- **Cores só pelos nomes da identidade** (`bg-folha`, `text-caneta`), nunca em código hexadecimal solto. Amarelo, só quando é a vez de quem está olhando.
+- **Página de projeto** é feita de trechos de folha com margem, com o `SheetRow` de [`sheet.tsx`](apps/web/src/components/sheet.tsx).
 - **Idioma:** nomes no código em inglês, como na especificação. Telas, comentários e documentos em português.
 - **Branches e commits** seguem o [AGENTS.md](AGENTS.md): cada assunto sai da `develop` em uma branch própria, com Conventional Commits.
 - **Antes de enviar,** rode `npm run verificar`.

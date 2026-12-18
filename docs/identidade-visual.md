@@ -16,7 +16,7 @@ O próprio vocabulário dos requisitos vem daí. "Termo de abertura" é a primei
 | [`logo-negativo.svg`](marca/logo-negativo.svg) | Fundo escuro |
 | [`simbolo.svg`](marca/simbolo.svg) e [`simbolo-negativo.svg`](marca/simbolo-negativo.svg) | Espaços pequenos: aba do navegador, ícone, avatar |
 
-O símbolo é um "D" e também um caderno: lombada reta à esquerda, cantos redondos à direita, etiqueta no meio.
+O símbolo é um "D" e também um caderno: lombada reta à esquerda, cantos redondos à direita, etiqueta no meio. Ele é o molde do sistema: a tela de entrada e a capa de cada projeto são este símbolo em tamanho grande, com o formulário ou o título dentro da etiqueta.
 
 - **Tamanho mínimo:** 16 px de altura para o símbolo, 24 px para o logo com nome.
 - **Respiro:** em volta, deixe pelo menos a largura da lombada do símbolo.
@@ -29,7 +29,7 @@ Cada cor tem um trabalho, como no estojo. Antes de usar uma, pergunte qual é o 
 | Cor | Código | Trabalho |
 | :--- | :--- | :--- |
 | **Caneta** | `#2138C0` | Escrever e agir: botões, links, texto novo, número do que está em escrita |
-| **Marca** | `#FFE14D` | Pedir atenção: o próximo passo de quem está olhando. Se tudo está marcado, nada está |
+| **Marca** | `#FFE14D` | Pedir atenção, só quando é a vez de quem está olhando. Se a vez é de outra pessoa, não há amarelo |
 | **Selo** | `#0C5440` | Aprovar e proteger: aprovado, ativado, concluído, selado. É o verde da capa |
 | **Correção** | `#B4231A` | Corrigir: erro de preenchimento, trecho riscado, ação que apaga |
 
@@ -40,10 +40,11 @@ E o material do caderno:
 | **Papel** | `#E9F1E4` | Fundo das páginas. Esverdeado como papel de laboratório |
 | **Folha** | `#FDFEFB` | Onde o conteúdo fica |
 | **Pauta** | `#C5D6C0` | Linhas e divisões |
+| **Margem** | `#A9C2A6` | A linha entre a margem e o texto de cada folha |
 | **Traço** | `#6F8570` | Contorno de campos e botões |
 | **Tinta** | `#16213A` | Texto |
 | **Tinta suave** | `#48566B` | Texto de apoio |
-| **Lombada** | `#083D2F` | Barra lateral do sistema |
+| **Lombada** | `#083D2F` | Barra lateral do sistema e lombada dos cadernos |
 
 Todas as combinações de texto usadas passam de 4,5:1 de contraste, e os contornos de campo passam de 3:1 (WCAG AA). A cor nunca vai sozinha: sempre há uma palavra ou um ícone dizendo a mesma coisa.
 
@@ -58,21 +59,27 @@ Não há tema escuro. O uso em campo é ao sol, onde o fundo claro se lê melhor
 
 As duas são livres (licença OFL) e vão junto com o site, sem buscar nada em servidores de terceiros.
 
-Textos têm no máximo 68 caracteres por linha e 16 px de tamanho mínimo, com 15 px só para apoio.
+Dentro do sistema, só duas coisas usam letra grande: o título da página (`letra-titulo`) e a pergunta da pesquisa (`letra-pergunta`).
+
+Textos têm no máximo 68 caracteres por linha e 16 px de tamanho mínimo, com 15 px só para apoio. A exceção é a etiqueta do caderno, em que a letra acompanha o tamanho dele.
 
 ## Peças
 
-- **Canto de caderno.** Toda folha é reta à esquerda e redonda à direita, como o logo. Classe `canto-folha`.
-- **Lombada.** No computador, a barra fica à esquerda e mostra o código do projeto aberto. No celular ela vai para o topo, como em um bloco de notas.
-- **Capa e etiqueta.** Entrar e criar conta acontecem na etiqueta colada na capa.
-- **Número da folha.** Grande, em Besley. Azul enquanto se escreve, verde depois de aprovado.
-- **Margem.** Data e hora à esquerda da linha, o fato à direita. É o desenho do histórico, e o diário da etapa 2 deve seguir.
-- **Carimbo.** O quê, quem e quando. Aparece uma vez, no fim do documento.
+- **A forma do logo.** Tudo é reto à esquerda, na lombada, e redondo à direita, por onde o caderno abre: folha (`canto-folha`), botão (`canto-peca`), campo (`canto-campo`), etiqueta e carimbo.
+- **Entrada.** É o logo em tamanho de tela, com o formulário na etiqueta e o nome ao lado.
+- **Lombada.** No computador, a barra fica à esquerda, no mesmo lugar da lombada da entrada, e mostra o código do projeto aberto. No celular ela vai para o topo, como em um bloco de notas.
+- **Caderno.** Cada projeto é um, com o título na etiqueta. A capa conta o estado: tracejada no rascunho, verde em andamento, desbotada na pausa, fechada com elástico no fim, acinzentada no arquivo. Quando é a vez de quem está olhando, um marcador amarelo sai das folhas, como os de "assine aqui".
+- **Folha com margem.** À esquerda da linha ficam quem, quando e qual: o papel, a data, o nome do campo. À direita fica o quê. O diário da etapa 2 deve seguir o mesmo desenho. No celular, a margem vai para cima do texto.
+- **Sua vez.** Uma passada de marca-texto de ponta a ponta da folha, com a ação ao lado. No máximo uma por página.
+- **A pergunta da pesquisa.** É o que aparece maior na página de um projeto em andamento, porque dá sentido ao resto.
+- **Número da folha.** Grande, na margem. Azul enquanto se escreve, verde depois de aprovado.
+- **Pauta.** Onde se escreve muito, o campo tem linhas.
+- **Carimbo.** Um datador: o quê, quando e quem. Aparece uma vez, no fim do documento. Antes dele, um contorno tracejado mostra onde vai cair.
 - **Risca e escreve ao lado.** Em laboratório não se apaga um registro. Na comparação entre versões, o que saiu fica riscado em vermelho e o que entrou aparece em azul.
 
 ## Movimento
 
-O sistema tem um único movimento próprio: o carimbo caindo quando a pessoa aprova. O resto só responde a um toque ou clique. Quem pede menos movimento no aparelho não vê animação.
+São três movimentos, e todos respondem a alguém: a capa abre depois do login, o caderno entreabre com o mouse ou o teclado em cima dele, e o carimbo cai na aprovação. Quem pede menos movimento no aparelho não vê nenhum.
 
 ## Como o sistema fala
 
@@ -86,25 +93,28 @@ O sistema tem um único movimento próprio: o carimbo caindo quando a pessoa apr
 
 | | |
 | :---: | :---: |
-| ![Criar conta na etiqueta da capa](imagens/tela-capa.png) | ![Lista de projetos como cadernos](imagens/tela-projetos.png) |
-| ![Visão geral com o que falta](imagens/tela-visao-geral.png) | ![Revisão do termo com o que mudou](imagens/tela-termo-revisao.png) |
+| ![Entrar, com o formulário na etiqueta da capa](imagens/tela-capa.png) | ![Lista de projetos como cadernos](imagens/tela-projetos.png) |
+| ![Visão geral com a pergunta da pesquisa e de quem é a vez](imagens/tela-visao-geral.png) | ![Revisão do termo com o que mudou](imagens/tela-termo-revisao.png) |
 
 ![Três telas no celular](imagens/tela-celular.png)
 
 ## No código
 
-As cores moram em um lugar só: [`tokens.css`](../apps/web/src/styles/tokens.css). O Tailwind lê de lá, então as classes têm o nome da identidade:
+As cores e as formas moram em um lugar só: [`tokens.css`](../apps/web/src/styles/tokens.css). O Tailwind lê de lá, então as classes têm o nome da identidade. Uma página de projeto é feita de trechos de folha:
 
 ```tsx
-<section className="canto-folha border-pauta bg-folha text-tinta">
-  <span className="marca-texto">Leia e aprove o termo.</span>
-</section>
+<div className="folha linha-margem">
+  <SheetRow turn margin={<h2>Sua vez</h2>}>Leia e aprove o termo de abertura.</SheetRow>
+  <SheetRow margin={<h2>Situação</h2>}>A pesquisa está em andamento.</SheetRow>
+</div>
 ```
 
-Os componentes do shadcn/ui já estão ligados a essas cores. Um componente novo nasce com a cara do projeto (rode dentro de `apps/web`):
+Os componentes do shadcn/ui já estão ligados a essas cores. Um componente novo nasce com elas (rode dentro de `apps/web`):
 
 ```powershell
 npx shadcn@latest add tabs
 ```
+
+Falta só a forma: troque o `rounded-md` dele por `canto-campo` ou `canto-peca`.
 
 A prancha é gerada de [`fontes/prancha.html`](fontes/prancha.html), que usa o mesmo `tokens.css`.
