@@ -20,6 +20,9 @@ import { createAuthController } from './modules/auth/auth.controller.ts';
 import { authRoutes } from './modules/auth/auth.routes.ts';
 import { createAuthService } from './modules/auth/auth.service.ts';
 import { createAccessTokens } from './modules/auth/tokens.ts';
+import { createChartersController } from './modules/charters/charters.controller.ts';
+import { chartersRoutes } from './modules/charters/charters.routes.ts';
+import { createChartersService } from './modules/charters/charters.service.ts';
 import { createMembersController } from './modules/members/members.controller.ts';
 import { membersRoutes } from './modules/members/members.routes.ts';
 import { createMembersService } from './modules/members/members.service.ts';
@@ -50,6 +53,7 @@ export function createApp({ env, db, mailer, logger, limits }: AppDependencies):
     authRoutes(authController, limits),
     projectsRoutes(createProjectsController(createProjectsService({ db }))),
     ...membersRoutes(createMembersController(createMembersService({ db, mailer, appUrl }))),
+    chartersRoutes(createChartersController(createChartersService({ db, mailer, appUrl }))),
   ];
 
   const app = express();
