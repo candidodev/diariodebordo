@@ -50,7 +50,7 @@ describe('RNF05: acesso só para quem é da equipe', () => {
     const ana = await signUp(context, 'Ana');
     const outsider = await signUp(context, 'Zeca');
     const project = await createProject(context, ana);
-    const paths = ['', '/members', '/events'].map((p) => `/projects/${project.id}${p}`);
+    const paths = ['', '/members', '/charter', '/events'].map((p) => `/projects/${project.id}${p}`);
 
     for (const path of paths) await as(context, outsider).get(path).expect(404);
     await as(context, ana)
