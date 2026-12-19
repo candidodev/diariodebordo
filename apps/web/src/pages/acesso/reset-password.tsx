@@ -34,10 +34,8 @@ export function ResetPassword() {
   }
 
   return (
-    <Cover
-      title="Escolha sua nova senha"
-      intro="Ao trocar a senha, sua conta sai de todos os aparelhos em que estava aberta."
-    >
+    <Cover title="Escolha sua nova senha">
+      <p>Ao trocar a senha, sua conta sai de todos os aparelhos em que estava aberta.</p>
       <form
         noValidate
         className="grid gap-5"

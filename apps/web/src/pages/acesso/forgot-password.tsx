@@ -36,10 +36,8 @@ export function ForgotPassword() {
   }
 
   return (
-    <Cover
-      title="Criar uma nova senha"
-      intro="Digite o e-mail da sua conta. Enviamos um link para você criar outra senha."
-    >
+    <Cover title="Criar uma nova senha">
+      <p>Digite o e-mail da sua conta. Enviamos um link para você criar outra senha.</p>
       <form
         noValidate
         className="grid gap-5"

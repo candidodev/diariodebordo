@@ -14,7 +14,7 @@ export function RoleSelect({ options = PROJECT_ROLES, className, ...props }: Rol
     <span className="relative inline-flex">
       <select
         className={cn(
-          'h-11 w-full cursor-pointer appearance-none rounded-md border border-input bg-folha pr-10 pl-3 text-base focus-visible:border-ring focus-visible:outline-offset-0 disabled:cursor-not-allowed disabled:bg-papel disabled:text-tinta-suave',
+          'h-11 w-full cursor-pointer appearance-none canto-campo border border-input bg-folha pr-10 pl-3.5 text-base focus-visible:border-ring focus-visible:outline-offset-0 disabled:cursor-not-allowed disabled:bg-papel disabled:text-tinta-suave',
           className,
         )}
         {...props}

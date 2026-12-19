@@ -6,7 +6,8 @@ const Toaster = (props: ToasterProps) => (
     position="bottom-center"
     toastOptions={{
       classNames: {
-        toast: '!rounded-md !border-0 !bg-tinta !font-sans !text-base !text-folha !shadow-lg',
+        toast:
+          '![border-radius:var(--canto-peca)] !border-0 !px-5 !bg-tinta !font-sans !text-base !text-folha !shadow-lg',
         error: '!bg-correcao',
         description: '!text-folha/90',
       },

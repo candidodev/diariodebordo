@@ -1,22 +1,24 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
-import { Check, Circle } from 'lucide-react';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { Check } from 'lucide-react';
 import { Link } from 'react-router';
 import { STATUS_TRANSITIONS, activationSteps, canChangeStatus, nextStep } from '@diario/shared';
-import type { Project, ProjectStatus, Step } from '@diario/shared';
+import type { CharterVersion, Project, ProjectStatus, Step } from '@diario/shared';
 import { cn } from 'cn';
 import { Confirm } from '@/components/confirm';
+import { SheetRow } from '@/components/sheet';
 import { LoadError, Loading } from '@/components/states';
 import { Button } from '@/components/ui/button';
 import { announce } from '@/lib/announce';
 import { describeEvent } from '@/lib/describe-event';
-import { formatMoment } from '@/lib/format';
-import { eventsQuery, useChangeStatus } from '@/lib/queries';
+import { formatDay } from '@/lib/format';
+import { groupByDay } from '@/lib/group-by-day';
+import { charterQuery, eventsQuery, useChangeStatus } from '@/lib/queries';
 import { useProject } from './project-layout';
 
 export function Overview() {
   const project = useProject();
   return (
-    <div className="grid gap-12">
+    <div className="pb-8 md:pb-12">
       <title>{`${project.title} | Diário de Bordo`}</title>
       {project.status === 'draft' ? (
         <Activation project={project} />
@@ -28,54 +30,72 @@ export function Overview() {
   );
 }
 
-/** Rascunho: o que falta, de quem é a vez e o botão para resolver. */
+/** Rascunho: o que falta, de quem é a vez e o botão para resolver. Os vistos ficam na margem. */
 function Activation({ project }: { project: Project }) {
   const steps = activationSteps(project, project.viewer);
   const current = steps.find((step) => !step.done && step.canAct);
   return (
-    <section aria-labelledby="falta" className="grid gap-6">
-      <h2 id="falta" className="text-2xl">
-        O que falta para o projeto começar
-      </h2>
-      <ul className="grid gap-1">
+    <section aria-labelledby="falta" className="pt-5 md:pt-8">
+      <SheetRow>
+        <h2 id="falta" className="text-2xl">
+          O que falta para o projeto começar
+        </h2>
+      </SheetRow>
+      <ul>
         {steps.map((step) => (
           <li
             key={step.id}
-            className="grid grid-cols-[auto_1fr] items-start gap-x-4 gap-y-3 border-b py-4 last:border-0 sm:grid-cols-[auto_1fr_auto] sm:items-center"
-          >
-            <StepMark done={step.done} />
-            <div>
-              <p className="text-lg font-semibold">
-                {step.title}
-                <span className="sr-only">{step.done ? ', feito' : ', pendente'}</span>
-              </p>
-              <p>
-                <span className={cn(step === current ? 'marca-texto' : 'text-tinta-suave')}>
-                  {step.detail}
-                </span>
-              </p>
-            </div>
-            {step.canAct && (
-              <div className="col-start-2 sm:col-start-3">
-                <StepAction step={step} project={project} primary={step === current} />
-              </div>
+            className={cn(
+              'grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 px-5 py-4 sm:px-8 md:grid-cols-[var(--largura-margem)_minmax(0,1fr)] md:gap-x-0 md:px-0',
+              step === current && 'bg-marca mix-blend-multiply',
             )}
+          >
+            <div className="flex items-center justify-between md:pr-5 md:pl-8">
+              <span className="font-titulo text-lg font-semibold max-md:hidden">
+                {step === current && 'Sua vez'}
+              </span>
+              <StepMark done={step.done} />
+            </div>
+            <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-6 gap-y-3 md:pr-10 md:pl-8">
+              <div>
+                {step === current && <p className="font-titulo font-semibold md:hidden">Sua vez</p>}
+                <p className="text-lg font-semibold">
+                  {step.title}
+                  <span className="sr-only">{step.done ? ', feito' : ', pendente'}</span>
+                </p>
+                <p className={cn(step !== current && 'text-tinta-suave')}>{step.detail}</p>
+              </div>
+              {step.canAct && (
+                <StepAction step={step} project={project} primary={step === current} />
+              )}
+            </div>
           </li>
         ))}
       </ul>
       {/* Ativar já é um dos passos acima. Aqui fica a saída para um rascunho abandonado. */}
-      <StatusActions project={project} options={['archived']} />
+      {canChangeStatus(project.viewer) && (
+        <SheetRow className="pt-7" margin={<h2 className="text-lg">Situação</h2>}>
+          <div className="grid gap-4">
+            <p>O projeto ainda é um rascunho. Se a ideia não for adiante, você pode arquivar.</p>
+            <StatusActions project={project} options={['archived']} />
+          </div>
+        </SheetRow>
+      )}
     </section>
   );
 }
 
 function StepMark({ done }: { done: boolean }) {
-  return done ? (
-    <span aria-hidden className="grid size-8 place-items-center rounded-full bg-selo text-folha">
-      <Check className="size-4.5" strokeWidth={3} />
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        'grid size-7 place-items-center rounded-full',
+        done ? 'bg-selo text-folha' : 'border-2 border-traco',
+      )}
+    >
+      {done && <Check className="size-4" strokeWidth={3} />}
     </span>
-  ) : (
-    <Circle aria-hidden className="size-8 text-traco" strokeWidth={1.5} />
   );
 }
 
@@ -198,15 +218,18 @@ function describeChange(from: ProjectStatus, to: ProjectStatus): Change {
 /** RF04: botões para mudar o estado, só para quem orienta. */
 function StatusActions({ project, options }: { project: Project; options: ProjectStatus[] }) {
   const change = useStatusChange(project.id);
-  if (!canChangeStatus(project.viewer)) return null;
   return (
-    <div className="flex flex-wrap gap-3">
+    <div className="flex flex-wrap gap-2.5">
       {options.map((status) => {
         const { action, done, title, description } = describeChange(project.status, status);
         return (
           <Confirm
             key={status}
-            trigger={<Button variant="outline">{action}</Button>}
+            trigger={
+              <Button variant="outline" size="sm" className="pointer-coarse:h-11">
+                {action}
+              </Button>
+            }
             title={title}
             description={description}
             action={action}
@@ -218,70 +241,111 @@ function StatusActions({ project, options }: { project: Project; options: Projec
   );
 }
 
+/** Em andamento: de quem é a vez, o que a pesquisa quer saber e em que pé ela está. */
 function Running({ project }: { project: Project }) {
+  const charter = useQuery(charterQuery(project.id));
   if (project.status === 'draft') return null;
+  // Espera o termo para a pergunta não empurrar a página. Se ele falhar, o resto aparece sem ela.
+  if (charter.isPending) {
+    return (
+      <SheetRow className="py-8 md:py-12">
+        <Loading label="Abrindo o projeto" />
+      </SheetRow>
+    );
+  }
   const step = nextStep(project, project.viewer);
+  const approved = charter.data?.find((version) => version.approvedAt);
 
   return (
-    <section aria-labelledby="situacao" className="grid gap-5">
-      <h2 id="situacao" className="text-2xl">
-        {SITUATION[project.status]}
-      </h2>
+    <>
       {step && (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-md bg-marca-clara px-5 py-4">
-          <p className="text-lg">{step.text}</p>
-          <Button asChild variant={step.canAct ? 'default' : 'outline'}>
-            <Link to="termo">Ver o termo</Link>
-          </Button>
-        </div>
+        <SheetRow
+          turn={step.canAct}
+          className={cn(!step.canAct && 'pt-7 md:pt-10')}
+          margin={<h2 className="text-lg">{step.canAct ? 'Sua vez' : 'Próximo passo'}</h2>}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+            <p className="text-lg font-semibold">{step.text}</p>
+            <Button asChild variant={step.canAct ? 'default' : 'outline'}>
+              <Link to="termo">Ver o termo</Link>
+            </Button>
+          </div>
+        </SheetRow>
       )}
-      <StatusActions project={project} options={[...STATUS_TRANSITIONS[project.status]]} />
-    </section>
+      {approved && <Question charter={approved} />}
+      <SheetRow
+        className={cn(!approved && 'pt-7 md:pt-10')}
+        margin={<h2 className="text-lg">Situação</h2>}
+      >
+        <div className="grid gap-4">
+          <p>{SITUATION[project.status]}</p>
+          {canChangeStatus(project.viewer) && (
+            <StatusActions project={project} options={[...STATUS_TRANSITIONS[project.status]]} />
+          )}
+        </div>
+      </SheetRow>
+    </>
   );
 }
 
-/** A margem do caderno: data e hora à esquerda, o fato à direita. */
+/** A pergunta que a pesquisa quer responder: é ela que dá sentido a tudo que vem depois. */
+function Question({ charter }: { charter: CharterVersion }) {
+  return (
+    <SheetRow
+      className="pt-7 pb-6 md:pt-11 md:pb-8"
+      margin={<h2 className="text-lg">Problema de pesquisa</h2>}
+    >
+      <p className="letra-pergunta max-w-[30ch] font-titulo font-semibold text-pretty wrap-break-word">
+        {charter.problemStatement}
+      </p>
+      {charter.startDate && charter.expectedEndDate && (
+        <p className="mt-4 text-pretty text-tinta-suave">
+          De {formatDay(charter.startDate)} a {formatDay(charter.expectedEndDate)}.
+        </p>
+      )}
+    </SheetRow>
+  );
+}
+
+/** Como no diário de papel: a data uma vez na margem, e os fatos do dia com a hora. */
 function History({ projectId }: { projectId: string }) {
   const events = useInfiniteQuery(eventsQuery(projectId));
   return (
-    <section aria-labelledby="historico" className="grid gap-4">
-      <h2 id="historico" className="text-2xl">
-        Histórico
-      </h2>
-      {events.isPending && <Loading label="Carregando o histórico" />}
-      {events.isError && <LoadError error={events.error} retry={events.refetch} />}
-      {events.isSuccess && (
-        <ol className="grid">
-          {events.data.pages
-            .flatMap((page) => page.items)
-            .map((event) => {
-              const { day, time } = formatMoment(event.createdAt);
-              return (
-                <li key={event.id} className="grid sm:grid-cols-[8.5rem_1fr]">
-                  <time
-                    dateTime={event.createdAt}
-                    className="flex gap-2 pt-2 text-[0.9375rem] leading-6 text-tinta-suave sm:flex-col sm:gap-0 sm:py-3 sm:pr-5 sm:text-right"
-                  >
-                    <span>{day}</span>
-                    <span>{time}</span>
+    <section aria-labelledby="historico" className="pt-6 md:pt-10">
+      <SheetRow>
+        <h2 id="historico" className="text-2xl">
+          Histórico
+        </h2>
+        {events.isPending && <Loading label="Carregando o histórico" />}
+        {events.isError && <LoadError error={events.error} retry={events.refetch} />}
+      </SheetRow>
+      {events.isSuccess &&
+        groupByDay(events.data.pages.flatMap((page) => page.items)).map(({ day, items }) => (
+          <SheetRow key={day} margin={<h3 className="text-lg">{day}</h3>}>
+            <ol className="grid gap-2.5">
+              {items.map((event) => (
+                <li key={event.id} className="grid grid-cols-[3.5rem_minmax(0,1fr)]">
+                  <time dateTime={event.createdAt} className="text-tinta-suave tabular-nums">
+                    {event.time}
                   </time>
-                  <p className="border-b py-2 sm:border-b-0 sm:border-l-2 sm:border-pauta sm:py-3 sm:pl-5">
+                  <p>
                     <strong>{event.actor}</strong> {describeEvent(event)}
                   </p>
                 </li>
-              );
-            })}
-        </ol>
-      )}
+              ))}
+            </ol>
+          </SheetRow>
+        ))}
       {events.hasNextPage && (
-        <Button
-          variant="outline"
-          className="justify-self-start"
-          disabled={events.isFetchingNextPage}
-          onClick={() => void events.fetchNextPage()}
-        >
-          Ver registros mais antigos
-        </Button>
+        <SheetRow>
+          <Button
+            variant="outline"
+            disabled={events.isFetchingNextPage}
+            onClick={() => void events.fetchNextPage()}
+          >
+            Ver registros mais antigos
+          </Button>
+        </SheetRow>
       )}
     </section>
   );

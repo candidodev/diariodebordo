@@ -10,6 +10,7 @@ import {
 import type { Location } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { LogoMark } from '@/components/brand/logo';
+import { OpeningCover } from '@/components/cover-board';
 import { Shell } from '@/components/shell';
 import { Button } from '@/components/ui/button';
 import { Toaster } from '@/components/ui/sonner';
@@ -52,12 +53,18 @@ function RequireSession() {
 }
 
 function GuestOnly() {
-  const { user } = useSession();
+  const { user, opening } = useSession();
   const location = useLocation();
   if (user === undefined) return <Opening />;
   if (!user) return <Outlet />;
   const from: Location | undefined = location.state?.from;
-  return <Navigate to={from ?? '/projetos'} replace />;
+  return (
+    <>
+      {/* Segura a capa na tela até a próxima página chegar. Sem isso ela pisca antes de abrir. */}
+      {opening && <OpeningCover />}
+      <Navigate to={from ?? '/projetos'} replace />
+    </>
+  );
 }
 
 function Message({ title, children }: { title: string; children: string }) {
@@ -65,7 +72,7 @@ function Message({ title, children }: { title: string; children: string }) {
     <main className="mx-auto grid min-h-dvh max-w-xl content-center justify-items-start gap-5 px-6">
       <title>{`${title} | Diário de Bordo`}</title>
       <LogoMark className="size-14" />
-      <h1 className="text-3xl">{title}</h1>
+      <h1 className="letra-titulo">{title}</h1>
       <p className="text-lg">{children}</p>
       <Button asChild>
         <Link to="/projetos" reloadDocument>

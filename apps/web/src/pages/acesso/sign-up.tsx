@@ -18,10 +18,7 @@ export function SignUp() {
   const { errors, isSubmitting } = form.formState;
 
   return (
-    <Cover
-      title="Criar conta"
-      intro="Registre sua pesquisa do começo ao fim, com a orientação acompanhando."
-    >
+    <Cover title="Criar conta">
       <form
         noValidate
         className="grid gap-5"

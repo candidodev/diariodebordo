@@ -3,7 +3,7 @@ const LOCALE = 'pt-BR';
 const plainDate = new Intl.DateTimeFormat(LOCALE, { dateStyle: 'long', timeZone: 'UTC' });
 const longDate = new Intl.DateTimeFormat(LOCALE, { dateStyle: 'long' });
 const shortDay = new Intl.DateTimeFormat(LOCALE, {
-  day: '2-digit',
+  day: 'numeric',
   month: 'short',
   year: 'numeric',
 });

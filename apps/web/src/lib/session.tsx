@@ -20,6 +20,9 @@ interface SessionState {
   user: User | null | undefined;
   /** A pessoa clicou em "Sair", em vez de a sessão ter vencido. */
   signedOut: boolean;
+  /** Acabou de entrar, e a capa ainda está abrindo. */
+  opening: boolean;
+  onOpen: () => void;
   signIn: (input: LoginInput) => Promise<void>;
   signUp: (input: RegisterInput) => Promise<void>;
   signOut: () => Promise<void>;
@@ -32,6 +35,7 @@ const Context = createContext<SessionState | null>(null);
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>();
   const [signedOut, setSignedOut] = useState(false);
+  const [opening, setOpening] = useState(false);
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -53,6 +57,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     // Em computador compartilhado, os dados de quem usou antes não podem aparecer.
     queryClient.clear();
     setSignedOut(false);
+    setOpening(true);
     setUser(session.user);
   };
 
@@ -65,6 +70,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const state: SessionState = {
     user,
     signedOut,
+    opening,
+    onOpen: () => setOpening(false),
     signIn: (input) => enter('/auth/login', input),
     signUp: (input) => enter('/auth/register', input),
     signOut: async () => {

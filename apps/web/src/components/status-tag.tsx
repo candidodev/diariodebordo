@@ -18,7 +18,7 @@ export function StatusTag({ status, className }: { status: ProjectStatus; classN
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-[2px_8px_8px_2px] px-2.5 py-1 text-[0.9375rem] leading-none font-semibold',
+        'canto-peca inline-flex items-center gap-1.5 py-1 pr-3 pl-2 text-[0.9375rem] leading-none font-semibold',
         look,
         className,
       )}

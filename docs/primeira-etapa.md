@@ -29,11 +29,11 @@ RNF02 e RNF03 tratam de mídia e da linha do tempo, que chegam com a etapa 2.
 
 ## O que foi conferido
 
-- 80 testes automáticos, incluindo tentativas de burlar as regras direto no banco.
+- 86 testes automáticos, incluindo tentativas de burlar as regras direto no banco.
 - A jornada inteira no navegador, com uma conta de estudante e outra de orientação.
 - O ambiente Docker, com PostgreSQL 18, do zero.
 - Pessoas agindo no mesmo instante, em PostgreSQL 18, com 20 repetições de cada caso: dois orientadores removendo um ao outro, dois termos criados juntos e uma aprovação contra uma gravação. Em todas, a regra se manteve.
-- Acessibilidade com o axe-core (WCAG 2.2 AA) em 46 telas, sem problemas.
+- Acessibilidade com o axe-core (WCAG 2.2 AA) em 168 telas, de computador e celular, sem problemas.
 
 **Não foi conferido:** uso com pessoas reais, leitor de tela de verdade, envio por um servidor de e-mail real e publicação na internet.
 

@@ -1,4 +1,5 @@
-import { diffArrays, diffWordsWithSpace } from 'diff';
+import { diffArrays } from 'diff';
+import { wordDiff } from '@/lib/word-diff';
 
 /** Datas são trocadas inteiras: comparar pedaço por pedaço viraria um quebra-cabeça. */
 export function ValueDiff({ before, after }: { before: string; after: string }) {
@@ -16,10 +17,10 @@ export function ValueDiff({ before, after }: { before: string; after: string }) 
  * A comparação entre versões segue a mesma regra: trecho retirado riscado em vermelho, novo em azul.
  */
 export function TextDiff({ before, after }: { before: string; after: string }) {
-  return diffWordsWithSpace(before, after).map((part, index) => {
-    if (part.added) return <Inserted key={index}>{part.value}</Inserted>;
-    if (part.removed) return <Removed key={index}>{part.value}</Removed>;
-    return <span key={index}>{part.value}</span>;
+  return wordDiff(before, after).map(({ kind, text }, index) => {
+    if (kind === 'added') return <Inserted key={index}>{text}</Inserted>;
+    if (kind === 'removed') return <Removed key={index}>{text}</Removed>;
+    return <span key={index}>{text}</span>;
   });
 }
 

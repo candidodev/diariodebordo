@@ -7,8 +7,9 @@ import { Link, Navigate, useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { canEditCharter, saveCharterSchema } from '@diario/shared';
 import type { CharterVersion, Project, SaveCharterInput } from '@diario/shared';
-import { Field, FormError } from '@/components/field';
+import { Field, FieldError, FieldHint, FormError } from '@/components/field';
 import { LeaveGuard } from '@/components/leave-guard';
+import { SheetNumber, SheetRow } from '@/components/sheet';
 import { LoadError, Loading } from '@/components/states';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -25,8 +26,17 @@ export function CharterEdit() {
   const charter = useQuery({ ...charterQuery(project.id), refetchOnMount: 'always' });
 
   if (!canEditCharter(project.status)) return <Navigate to="../termo" replace />;
-  if (charter.isError) return <LoadError error={charter.error} retry={charter.refetch} />;
-  if (!charter.data || !charter.isFetchedAfterMount) return <Loading label="Abrindo o termo" />;
+  if (charter.isError || !charter.data || !charter.isFetchedAfterMount) {
+    return (
+      <SheetRow className="py-8">
+        {charter.isError ? (
+          <LoadError error={charter.error} retry={charter.refetch} />
+        ) : (
+          <Loading label="Abrindo o termo" />
+        )}
+      </SheetRow>
+    );
+  }
   return <CharterForm project={project} latest={charter.data[0]} />;
 }
 
@@ -129,33 +139,42 @@ function CharterForm({
 
   const [problem, objective, ...others] = CHARTER_FIELDS;
   const textField = ({ name, label, hint, optional }: (typeof CHARTER_FIELDS)[number]) => (
-    <Field key={name} label={label} hint={hint} optional={optional} error={errors[name]?.message}>
+    <Field
+      key={name}
+      inSheet
+      label={label}
+      hint={hint}
+      optional={optional}
+      error={errors[name]?.message}
+    >
       {(control) => <Textarea {...control} {...form.register(name)} />}
     </Field>
   );
 
   return (
-    <form
-      noValidate
-      className="grid max-w-3xl gap-8"
-      onSubmit={(event) => form.handleSubmit(onSave)(event)}
-    >
+    <form noValidate onSubmit={(event) => form.handleSubmit(onSave)(event)}>
       <title>{`Escrever o termo, ${project.title} | Diário de Bordo`}</title>
       <LeaveGuard active={hasUnsaved} />
-      <div className="grid gap-2">
-        <h2 className="text-2xl">
-          {opened.isRevision
-            ? `Revisão do termo, versão ${opened.version}`
-            : 'Termo de abertura da pesquisa'}
-        </h2>
-        <p className="max-w-prose text-tinta-suave">
-          {opened.isRevision
-            ? 'A versão aprovada continua valendo até a orientação aprovar esta.'
-            : 'Não precisa terminar de uma vez: grave o que já tem e volte depois.'}
-        </p>
-      </div>
+      <SheetRow
+        className="pt-7 pb-5 md:items-start md:pt-10 md:pb-8"
+        margin={<SheetNumber className="text-caneta max-md:hidden">{opened.version}</SheetNumber>}
+      >
+        <div className="grid gap-1.5">
+          <h2 className="text-2xl sm:text-3xl">
+            {opened.isRevision
+              ? `Revisão do termo, versão ${opened.version}`
+              : 'Termo de abertura da pesquisa'}
+          </h2>
+          <p className="max-w-prose text-tinta-suave">
+            {opened.isRevision
+              ? 'A versão aprovada continua valendo até a orientação aprovar esta.'
+              : 'Não precisa terminar de uma vez: grave o que já tem e volte depois.'}
+          </p>
+        </div>
+      </SheetRow>
       {opened.isRevision && (
         <Field
+          inSheet
           label="Justificativa da alteração"
           hint="O que aconteceu na pesquisa para o termo precisar mudar?"
           error={errors.changeReason?.message}
@@ -165,76 +184,109 @@ function CharterForm({
       )}
       {problem && textField(problem)}
       {objective && textField(objective)}
-      <fieldset className="grid gap-3">
-        <legend className="mb-1 font-semibold">
-          Objetivos específicos <span className="font-normal text-tinta-suave">(opcional)</span>
-        </legend>
-        <p className="text-[0.9375rem] text-tinta-suave">
-          Os passos menores que levam ao objetivo geral, um por linha.
-        </p>
-        {objectives.fields.map((field, index) => (
-          <div key={field.id} className="flex gap-2">
-            <Input
-              aria-label={`Objetivo específico ${index + 1}`}
-              {...form.register(`specificObjectives.${index}.text`)}
-            />
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              aria-label={`Remover o objetivo específico ${index + 1}`}
-              onClick={() => objectives.remove(index)}
-            >
-              <X aria-hidden />
-            </Button>
+      <SheetRow
+        className="md:items-start"
+        margin={
+          <div className="md:pt-2.5">
+            <p id="objetivos" className="leading-snug font-semibold">
+              Objetivos específicos <span className="font-normal text-tinta-suave">(opcional)</span>
+            </p>
+            <FieldHint id="objetivos-ajuda">
+              Os passos menores que levam ao objetivo geral, um por linha.
+            </FieldHint>
           </div>
-        ))}
-        {errors.specificObjectives?.message && (
-          <p className="font-semibold text-correcao">{errors.specificObjectives.message}</p>
-        )}
-        <Button
-          type="button"
-          variant="ghost"
-          className="justify-self-start px-3"
-          onClick={() => objectives.append({ text: '' })}
+        }
+      >
+        <div
+          role="group"
+          aria-labelledby="objetivos"
+          aria-describedby="objetivos-ajuda"
+          className="grid gap-2.5"
         >
-          <Plus aria-hidden />
-          Adicionar objetivo
-        </Button>
-      </fieldset>
+          {objectives.fields.map((field, index) => (
+            <div key={field.id} className="flex gap-2">
+              <Input
+                aria-label={`Objetivo específico ${index + 1}`}
+                {...form.register(`specificObjectives.${index}.text`)}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                aria-label={`Remover o objetivo específico ${index + 1}`}
+                onClick={() => objectives.remove(index)}
+              >
+                <X aria-hidden />
+              </Button>
+            </div>
+          ))}
+          {errors.specificObjectives?.message && (
+            <FieldError>{errors.specificObjectives.message}</FieldError>
+          )}
+          <Button
+            type="button"
+            variant="ghost"
+            className="justify-self-start pl-3"
+            onClick={() => objectives.append({ text: '' })}
+          >
+            <Plus aria-hidden />
+            Adicionar objetivo
+          </Button>
+        </div>
+      </SheetRow>
       {others.map(textField)}
-      <div className="grid gap-5 sm:grid-cols-2 sm:items-start">
-        <Field label="Início" optional error={errors.startDate?.message}>
-          {(control) => <Input {...control} {...form.register('startDate')} type="date" />}
-        </Field>
-        <Field label="Previsão de término" optional error={errors.expectedEndDate?.message}>
-          {(control) => <Input {...control} {...form.register('expectedEndDate')} type="date" />}
-        </Field>
-      </div>
-      <FormError>
-        {errors.root && (
-          <>
-            {errors.root.message} O que você escreveu continua aqui.
-            {errors.root.type === 'charter_changed' && (
+      <SheetRow
+        className="pb-8 md:items-start"
+        margin={<p className="leading-snug font-semibold">Período</p>}
+      >
+        <div className="grid gap-5 sm:grid-cols-2 sm:items-start">
+          <Field label="Início" optional error={errors.startDate?.message}>
+            {(control) => <Input {...control} {...form.register('startDate')} type="date" />}
+          </Field>
+          <Field label="Previsão de término" optional error={errors.expectedEndDate?.message}>
+            {(control) => <Input {...control} {...form.register('expectedEndDate')} type="date" />}
+          </Field>
+        </div>
+      </SheetRow>
+      {/* Sempre à vista: em texto longo, gravar não pode depender de rolar até o fim. */}
+      <SheetRow
+        data-barra-fixa
+        className="linha-margem sticky bottom-0 z-10 border-t py-3.5 md:items-center"
+        margin={
+          isDirty && (
+            <p role="status" className="text-[0.9375rem] font-semibold max-md:hidden">
+              Há texto sem gravar
+            </p>
+          )
+        }
+      >
+        <div className="grid gap-3">
+          <FormError>
+            {errors.root && (
               <>
-                {' '}
-                Copie antes de sair.{' '}
-                <Link to="../termo" target="_blank" className="underline">
-                  Ver o texto atual em outra aba
-                </Link>
+                {errors.root.message} O que você escreveu continua aqui.
+                {errors.root.type === 'charter_changed' && (
+                  <>
+                    {' '}
+                    Copie antes de sair.{' '}
+                    <Link to="../termo" target="_blank" className="underline">
+                      Ver o texto atual em outra aba
+                    </Link>
+                  </>
+                )}
               </>
             )}
-          </>
-        )}
-      </FormError>
-      <div className="flex flex-wrap gap-3">
-        <Button type="submit" disabled={isSubmitting}>
-          Gravar termo
-        </Button>
-        <Button variant="ghost" asChild>
-          <Link to="../termo">Cancelar</Link>
-        </Button>
-      </div>
+          </FormError>
+          <div className="flex flex-wrap gap-3">
+            <Button type="submit" disabled={isSubmitting}>
+              Gravar termo
+            </Button>
+            <Button variant="ghost" asChild>
+              <Link to="../termo">Cancelar</Link>
+            </Button>
+          </div>
+        </div>
+      </SheetRow>
     </form>
   );
 }
